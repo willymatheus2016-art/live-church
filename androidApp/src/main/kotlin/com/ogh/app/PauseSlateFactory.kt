@@ -68,7 +68,7 @@ class PauseSlateFactory(private val context: Context) {
     }
 
     private fun drawLogo(canvas: Canvas, width: Int, height: Int) {
-        val logo = ContextCompat.getDrawable(context, R.drawable.ic_launcher_foreground) ?: return
+        val logo = ContextCompat.getDrawable(context, R.drawable.live_church_tile) ?: return
         val size = (minOf(width, height) * 0.42f).toInt()
         val left = (width - size) / 2
         val top = (height - size) / 2
@@ -77,6 +77,6 @@ class PauseSlateFactory(private val context: Context) {
     }
 
     private companion object {
-        val BACKGROUND_COLOR: Int = Color.rgb(10, 8, 18)
+        val BACKGROUND_COLOR: Int = Color.rgb(10, 16, 31)
     }
 }

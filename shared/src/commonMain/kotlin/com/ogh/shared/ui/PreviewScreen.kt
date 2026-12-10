@@ -8,7 +8,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -51,14 +50,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -164,8 +158,7 @@ fun PreviewScreen(
                         if (!isPreparing && !isPaused) {
                             ImageAdjustmentControls(state.videoSettings.image, onImageChanged)
                         }
-                        if (!isActive) OghMark(
-                            ink = Color.White,
+                        if (!isActive) LiveChurchMark(
                             modifier = Modifier
                                 .size(38.dp)
                                 .align(Alignment.CenterEnd),
@@ -372,7 +365,7 @@ private fun DestinationStrip(
                     Box(
                         Modifier
                             .size(8.dp)
-                            .background(colorFromHex(destination.colorHex, OghColors.Violet), CircleShape),
+                            .background(colorFromHex(destination.colorHex, OghColors.Blue), CircleShape),
                     )
                 }
                 Spacer(Modifier.size(6.dp))
@@ -448,7 +441,7 @@ private fun RowScope.ActionButtons(
             modifier = Modifier.weight(1f).height(ControlHeight),
             shape = MaterialTheme.shapes.large,
             colors = ButtonDefaults.buttonColors(
-                containerColor = OghColors.Error,
+                containerColor = OghColors.Stop,
                 contentColor = Color.White,
             ),
         ) {
@@ -490,7 +483,7 @@ private fun StopConfirmation(
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 onConfirm()
             }) {
-                Text("Encerrar live", color = OghColors.Error)
+                Text("Encerrar live", color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
@@ -518,10 +511,10 @@ private fun SelectionButton(
             .semantics { this.selected = selected },
         shape = MaterialTheme.shapes.large,
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (selected) OghColors.Violet.copy(alpha = 0.24f) else Color.Transparent,
-            contentColor = if (selected) OghColors.VioletLight else Color.White,
+            containerColor = if (selected) OghColors.Blue.copy(alpha = 0.24f) else Color.Transparent,
+            contentColor = if (selected) OghColors.BlueLight else Color.White,
         ),
-        border = BorderStroke(1.dp, if (selected) OghColors.Violet else OghColors.Outline),
+        border = BorderStroke(1.dp, if (selected) OghColors.Blue else OghColors.Outline),
         contentPadding = PaddingValues(horizontal = OghSpacing.ExtraSmall, vertical = 6.dp),
     ) {
         Column(
@@ -544,7 +537,7 @@ private fun LiveBadge(streamState: StreamState, modifier: Modifier = Modifier) {
     val isPreparing = streamState == StreamState.PREPARING
     val isPaused = streamState == StreamState.PAUSED
     val color by animateColorAsState(
-        targetValue = if (isPreparing || isPaused) OghColors.Warning else OghColors.Error,
+        targetValue = if (isPreparing || isPaused) OghColors.Warning else OghColors.Live,
         animationSpec = tween(600),
         label = "live_color",
     )
@@ -637,7 +630,7 @@ private fun GoLiveButton(
     val shape = MaterialTheme.shapes.large
     val background = when {
         clickable -> Brush.horizontalGradient(OghBrandGradient)
-        isPreparing -> SolidColor(OghColors.VioletDark)
+        isPreparing -> SolidColor(OghColors.BlueDark)
         else -> SolidColor(OghColors.SurfaceContainerHighest)
     }
     Button(
@@ -652,7 +645,7 @@ private fun GoLiveButton(
         shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
-            contentColor = Color.Black,
+            contentColor = Color.White,
             disabledContainerColor = Color.Transparent,
             disabledContentColor = if (isPreparing) Color.White else OghColors.OnSurfaceMuted,
         ),
@@ -673,35 +666,5 @@ private fun GoLiveButton(
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
         )
-    }
-}
-
-/** Platform-neutral single-stroke Ogh mark used by every Compose target. */
-@Composable
-fun OghMark(modifier: Modifier = Modifier, ink: Color = LocalContentColor.current) {
-    Canvas(modifier = modifier.semantics { contentDescription = "Live Church" }) {
-        val w = size.width
-        val h = size.height
-        val outline = Path().apply {
-            moveTo(w * .08f, h * .52f)
-            lineTo(w * .5f, h * .24f)
-            lineTo(w * .92f, h * .52f)
-            moveTo(w * .5f, h * .24f)
-            lineTo(w * .5f, h * .04f)
-            moveTo(w * .40f, h * .11f)
-            lineTo(w * .60f, h * .11f)
-            moveTo(w * .18f, h * .49f)
-            lineTo(w * .18f, h * .89f)
-            lineTo(w * .82f, h * .89f)
-            lineTo(w * .82f, h * .49f)
-        }
-        drawPath(outline, color = ink, style = Stroke(width = w * .065f,
-            cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(Path().apply {
-            moveTo(w * .43f, h * .44f)
-            lineTo(w * .64f, h * .59f)
-            lineTo(w * .43f, h * .73f)
-            close()
-        }, color = ink)
     }
 }

@@ -225,8 +225,8 @@ choices are retained across upgrades.
 **Hide Video** covers the current screen or camera with a fully opaque still
 image at the encoder resolution. The underlying source stays alive so showing
 video does not recreate camera or MediaProjection capture. The default image is
-a centered, single-stroke, triangular spiral/play mark with a pink-to-purple
-gradient on the dark Ogh background. A custom image is selected with Android
+the Live Church chapel and play mark in cyan, blue, and violet on a white tile
+centered against a dark navy background. A custom image is selected with Android
 `OpenDocument`.
 
 Ogh retains read permission for the selected URI and stores only its string
@@ -277,12 +277,11 @@ live source controls remain usable.
 
 Live Church follows the system light or dark Material 3 theme:
 
-- near-black `#0B0B0E` background;
-- dark flat, border-free rounded surfaces with dividers where rows share a card;
-- primary pink-purple `#D946EF`, light `#F0ABFC`, deep `#701A75`;
-- pink-to-purple logo gradient from `#F43F9E` to `#8B5CF6`;
-- restrained 2–10dp corner radii, no decorative elevation, and compact 16dp screen
-  gutters, with spacing drawn from the shared `OghSpacing` scale;
+- pale blue-gray and deep navy backgrounds with tonal rounded surfaces;
+- blue primary controls, violet secondary controls, and cyan accents;
+- the folded chapel, cross and play mark on the launcher, Preview, Settings, About and default pause slate;
+- a darker cyan-to-blue-to-violet gradient behind the white Go Live label;
+- compact 16dp screen gutters with spacing from the shared `OghSpacing` scale;
 - dependency-free, code-drawn line icons (`OghIcons.kt`) that always accompany
   a text label; and
 - green success, amber warning, and red error states that never rely on color

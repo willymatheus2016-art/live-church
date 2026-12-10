@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ogh.shared.domain.ImageAdjustments
+import com.ogh.shared.ui.theme.OghColors
 import kotlin.math.roundToInt
 
 private enum class ImageControl(
@@ -65,7 +66,7 @@ internal fun ImageAdjustmentControls(image: ImageAdjustments, onChange: (ImageAd
                 onValueChange = { onChange(control.change(image, it.roundToInt())) },
                 valueRange = if (control == ImageControl.SHARPNESS) 0f..100f else -100f..100f,
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = control.label },
-                colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White),
+                colors = SliderDefaults.colors(thumbColor = OghColors.BlueLight, activeTrackColor = OghColors.Blue),
             )
         }
     }

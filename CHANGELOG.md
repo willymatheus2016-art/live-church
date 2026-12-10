@@ -19,8 +19,7 @@ Notable user-visible changes are recorded here. The format follows
 - A focused Preview screen with a same-pipeline camera preview and direct
   Screen, Camera, and live controls.
 - Direct YouTube, Twitch, and manual RTMP onboarding when no destination exists.
-- A centered single-stroke triangular spiral/play logo in a pink-purple
-  gradient.
+- The Live Church chapel-and-play icon and its cyan, blue and violet palette across the app.
 
 ### Changed
 

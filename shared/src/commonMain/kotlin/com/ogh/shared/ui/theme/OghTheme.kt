@@ -14,60 +14,89 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
-/**
- * Ogh brand colors.
- *
- * Small high-contrast palette shared by the UI and adaptive icon.
- */
+/** High-contrast accents and surfaces for controls placed over the camera. */
 object OghColors {
-    val Violet = Color(0xFFFFFFFF)
-    val VioletLight = Color(0xFFFFFFFF)
-    val VioletDark = Color(0xFF444444)
-    val Pink = Color(0xFFDDDDDD)
-    val PinkLight = Color(0xFFEEEEEE)
-
-    val SurfaceDark = Color(0xFF000000)
-    val SurfaceContainer = Color(0xFF141414)
-    val SurfaceContainerHigh = Color(0xFF202020)
-    val SurfaceContainerHighest = Color(0xFF303030)
-
-    val OnSurface = Color(0xFFFFFFFF)
-    val OnSurfaceVariant = Color(0xFFBBBBBB)
-    val OnSurfaceMuted = Color(0xFF999999)
-
-    val Success = Color(0xFF10B981)
-    val Warning = Color(0xFFF59E0B)
-    val Error = Color(0xFFEF4444)
-
-    val Outline = Color(0xFF666666)
-    val OutlineVariant = Color(0xFF333333)
+    val Blue = Color(0xFF78B9FF)
+    val BlueLight = Color(0xFFCBE6FF)
+    val BlueDark = Color(0xFF164274)
+    val SurfaceContainerHigh = Color(0xFF17253B)
+    val SurfaceContainerHighest = Color(0xFF26364F)
+    val OnSurface = Color(0xFFF0F5FF)
+    val OnSurfaceMuted = Color(0xFFACBCD2)
+    val Warning = Color(0xFFFFC56A)
+    val Live = Color(0xFFFF8B8F)
+    val Stop = Color(0xFFB3253B)
+    val Outline = Color(0xFF8291AA)
 }
 
-/**
- * Ogh dark color scheme.
- */
+val OghBrandGradient = listOf(Color(0xFF00708A), Color(0xFF105BC9), Color(0xFF6737CB))
+
+val LiveChurchLightColorScheme = lightColorScheme(
+    primary = Color(0xFF175CC0),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDAE9FF),
+    onPrimaryContainer = Color(0xFF103869),
+    secondary = Color(0xFF6240AD),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFECE2FF),
+    onSecondaryContainer = Color(0xFF422078),
+    tertiary = Color(0xFF00677D),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFB9F0FF),
+    onTertiaryContainer = Color(0xFF004959),
+    background = Color(0xFFF6F8FD),
+    onBackground = Color(0xFF172337),
+    surface = Color(0xFFFCFCFF),
+    onSurface = Color(0xFF172337),
+    surfaceVariant = Color(0xFFEAF0F9),
+    onSurfaceVariant = Color(0xFF445268),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF2F5FB),
+    surfaceContainer = Color(0xFFEBF0F8),
+    surfaceContainerHigh = Color(0xFFE4EBF5),
+    surfaceContainerHighest = Color(0xFFDBE4F1),
+    outline = Color(0xFF6B788E),
+    outlineVariant = Color(0xFFC6D1E0),
+    surfaceTint = Color(0xFF175CC0),
+    inverseSurface = Color(0xFF29364B),
+    inverseOnSurface = Color(0xFFEFF3FA),
+    inversePrimary = Color(0xFFA9CCFF),
+    error = Color(0xFFB3253B),
+    onError = Color(0xFFFFFFFF),
+)
+
 val OghDarkColorScheme = darkColorScheme(
-    primary = OghColors.Violet,
-    onPrimary = Color.Black,
-    primaryContainer = OghColors.VioletDark,
-    onPrimaryContainer = Color.White,
-    secondary = OghColors.Pink,
-    onSecondary = Color.Black,
-    secondaryContainer = OghColors.SurfaceContainerHighest,
-    onSecondaryContainer = OghColors.PinkLight,
-    background = OghColors.SurfaceDark,
-    onBackground = OghColors.OnSurface,
-    surface = OghColors.SurfaceDark,
-    onSurface = OghColors.OnSurface,
-    surfaceVariant = OghColors.SurfaceContainer,
-    onSurfaceVariant = OghColors.OnSurfaceVariant,
-    error = OghColors.Error,
-    onError = Color.White,
-    outline = OghColors.Outline,
-    outlineVariant = OghColors.OutlineVariant,
-    surfaceContainerLow = OghColors.SurfaceContainer,
-    surfaceContainer = OghColors.SurfaceContainerHigh,
-    surfaceContainerHigh = OghColors.SurfaceContainerHighest,
+    primary = Color(0xFF91C3FF),
+    onPrimary = Color(0xFF002E5E),
+    primaryContainer = Color(0xFF173C68),
+    onPrimaryContainer = Color(0xFFD8E9FF),
+    secondary = Color(0xFFD0B7FF),
+    onSecondary = Color(0xFF371668),
+    secondaryContainer = Color(0xFF493075),
+    onSecondaryContainer = Color(0xFFF0E4FF),
+    tertiary = Color(0xFF7CDBF2),
+    onTertiary = Color(0xFF003640),
+    tertiaryContainer = Color(0xFF004F60),
+    onTertiaryContainer = Color(0xFFA9F0FF),
+    background = Color(0xFF0A101F),
+    onBackground = Color(0xFFE8F0FF),
+    surface = Color(0xFF0E1728),
+    onSurface = Color(0xFFE8F0FF),
+    surfaceVariant = Color(0xFF1F2D44),
+    onSurfaceVariant = Color(0xFFBECCE0),
+    surfaceContainerLowest = Color(0xFF080E19),
+    surfaceContainerLow = Color(0xFF111C2F),
+    surfaceContainer = Color(0xFF17253B),
+    surfaceContainerHigh = Color(0xFF1E2D45),
+    surfaceContainerHighest = Color(0xFF26364F),
+    outline = Color(0xFF8C9CB5),
+    outlineVariant = Color(0xFF374960),
+    surfaceTint = Color(0xFF91C3FF),
+    inverseSurface = Color(0xFFDEE7F7),
+    inverseOnSurface = Color(0xFF172337),
+    inversePrimary = Color(0xFF175CC0),
+    error = Color(0xFFFFB3B8),
+    onError = Color(0xFF65061B),
 )
 
 /** Compact spacing scale for screen layouts. */
@@ -77,11 +106,6 @@ object OghSpacing {
     val Medium = 12.dp
     val Large = 16.dp
 }
-
-/** Gradient shared by the brand mark and the primary Go Live action. */
-val OghBrandGradient = listOf(OghColors.Pink, Color(0xFF888888))
-
-val LiveChurchLightColorScheme = lightColorScheme(primary = Color.Black, onPrimary = Color.White, secondary = Color(0xFF444444), onSecondary = Color.White, primaryContainer = Color(0xFFE5E5E5), onPrimaryContainer = Color.Black, secondaryContainer = Color(0xFFE5E5E5), onSecondaryContainer = Color.Black, background = Color.White, onBackground = Color.Black, surface = Color.White, onSurface = Color.Black, surfaceVariant = Color(0xFFF2F2F2), onSurfaceVariant = Color(0xFF444444), outline = Color(0xFF777777), outlineVariant = Color(0xFFCCCCCC), surfaceContainerLow = Color(0xFFF8F8F8), surfaceContainer = Color(0xFFF0F0F0), surfaceContainerHigh = Color(0xFFE8E8E8))
 
 val OghShapes = Shapes(
     extraSmall = RoundedCornerShape(2.dp),

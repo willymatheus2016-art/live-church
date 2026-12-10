@@ -16,7 +16,9 @@ import android.os.IBinder
 import android.widget.Toast
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -341,10 +343,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
+        enableEdgeToEdge()
         savedInstanceState?.let(::restorePendingRequests)
 
         val destinationStorage = SecureDestinationStorage(applicationContext)
@@ -406,6 +405,13 @@ class MainActivity : ComponentActivity() {
                     Screen.SETTINGS,
                     Screen.ABOUT,
                 )
+
+                val darkTheme = isSystemInDarkTheme()
+                SideEffect {
+                    val bars = WindowCompat.getInsetsController(window, window.decorView)
+                    bars.isAppearanceLightStatusBars = !darkTheme && currentScreen != Screen.PREVIEW
+                    bars.isAppearanceLightNavigationBars = !darkTheme && showNavigationBar
+                }
 
                 // Handle system back gesture / button properly
                 BackHandler(

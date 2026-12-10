@@ -939,7 +939,7 @@ class ScreenCaptureService : Service() {
     private fun buildNotification(text: String) = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
-            .setSmallIcon(R.mipmap.ic_notification)
+            .setSmallIcon(R.drawable.ic_live_notification)
             .setSilent(true)
             .setOngoing(true)
             .build()

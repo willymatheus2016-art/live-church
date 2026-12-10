@@ -390,9 +390,9 @@ phones, while experimental styling can undermine accessibility.
 
 ### Decision
 
-Use a dark Material 3 foundation with compact 16dp gutters, simple border-free
-rounded surfaces, strong typography, and a pink-to-purple brand accent. The
-centered logo is one continuous triangular spiral/play stroke. Split the root
+Use system light and dark Material 3 themes with compact 16dp gutters, simple border-free
+rounded surfaces, strong typography, and cyan, blue and violet accents. The
+logo combines a folded chapel, cross and play symbol. Split the root
 experience into Preview and Settings: Preview is a full-surface source view
 with Screen, Camera, pre-live Microphone/System Audio, and live controls;
 Settings contains stream details, destinations, platforms, quality, pause

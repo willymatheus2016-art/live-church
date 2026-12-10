@@ -55,7 +55,7 @@ private fun logoLayers(provider: StreamingProvider): List<Pair<Path, Color>> = w
 }
 
 private val StreamingProvider.brandColor: Color
-    get() = colorFromHex(colorHex, OghColors.Violet)
+    get() = colorFromHex(colorHex, OghColors.Blue)
 
 private fun parse(pathData: String): Path = PathParser().parsePathString(pathData).toPath()
 

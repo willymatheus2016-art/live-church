@@ -105,7 +105,7 @@ a matching review of `PRIVACY.md`.
 
 ## UI and product consistency
 
-Live Church uses monochrome light and dark Material 3 themes. Preserve Android interaction
+Live Church uses cyan, blue, and violet light and dark Material 3 themes. Preserve Android interaction
 conventions, system insets, readable contrast, semantic labels, and touch
 targets of at least 48dp. Style must never obscure state, errors, permissions,
 or the primary live controls.

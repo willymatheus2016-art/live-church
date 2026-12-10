@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ogh.shared.ui.theme.OghColors
 import com.ogh.shared.domain.Destination
 import com.ogh.shared.domain.DestinationType
 
@@ -135,7 +134,7 @@ fun DestinationsScreen(
                     onDeleteDestination(dest.id)
                     deleteTarget = null
                 }) {
-                    Text("Excluir", color = OghColors.Error)
+                    Text("Excluir", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -235,7 +234,7 @@ private fun DestinationCard(
                     Text(
                         text = "Excluir",
                         style = MaterialTheme.typography.labelLarge,
-                        color = OghColors.Error.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.error,
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
                             .clickable { onDelete() }

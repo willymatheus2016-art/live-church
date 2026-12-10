@@ -29,6 +29,9 @@ android {
     namespace = "org.aossie.ogh"
     compileSdk = (findProperty("android.compileSdk") as String).toInt()
 
+    // The launcher, pause slate and Compose screens use the same artwork.
+    sourceSets["main"].res.srcDir("../shared/src/commonMain/composeResources")
+
     defaultConfig {
         applicationId = "org.aossie.ogh"
         minSdk = (findProperty("android.minSdk") as String).toInt()

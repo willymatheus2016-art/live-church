@@ -5,8 +5,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+compose.resources {
+    packageOfResClass = "com.ogh.shared.resources"
+}
+
 kotlin {
     android {
+        androidResources.enable = true
         namespace = "com.ogh.shared"
         compileSdk = (findProperty("android.compileSdk") as String).toInt()
         minSdk = (findProperty("android.minSdk") as String).toInt()
@@ -24,6 +29,7 @@ kotlin {
         val commonMain by getting {
             dependencies {
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+                implementation(compose.components.resources)
                 implementation("org.jetbrains.compose.runtime:runtime:1.11.1")
                 implementation("org.jetbrains.compose.foundation:foundation:1.11.1")
                 implementation("org.jetbrains.compose.animation:animation:1.11.1")

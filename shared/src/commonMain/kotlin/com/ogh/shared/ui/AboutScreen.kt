@@ -69,8 +69,9 @@ fun AboutScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            // App name
             Column {
+                LiveChurchMark(Modifier.size(68.dp), description = null)
+                Spacer(Modifier.height(12.dp))
                 Text(
                     text = "Live Church",
                     style = MaterialTheme.typography.headlineLarge,

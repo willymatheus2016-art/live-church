@@ -23,7 +23,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ogh.shared.ui.theme.OghColors
 import com.ogh.shared.domain.Destination
 
 /**
@@ -194,7 +193,7 @@ fun DestinationFormScreen(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = OghColors.Error,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
 
