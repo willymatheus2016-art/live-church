@@ -59,24 +59,24 @@ fun DestinationsScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .clickable { onBack() }
                             .wrapContentSize(Alignment.Center),
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Destinations",
+                        text = "Destinos",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 Text(
-                    text = "+ Add",
+                    text = "+ Adicionar",
                     style = MaterialTheme.typography.labelLarge,
                     color = OghColors.Violet,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable { onAddDestination() }
                         .padding(horizontal = 12.dp)
                         .wrapContentHeight(Alignment.CenterVertically),
@@ -94,13 +94,13 @@ fun DestinationsScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "No destinations yet",
+                        text = "Nenhum destino cadastrado",
                         style = MaterialTheme.typography.titleMedium,
                         color = OghColors.OnSurfaceMuted,
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Tap + Add to configure your first RTMP endpoint",
+                        text = "Toque em + Adicionar para configurar seu primeiro destino RTMP",
                         style = MaterialTheme.typography.bodyMedium,
                         color = OghColors.OnSurfaceMuted,
                     )
@@ -128,19 +128,19 @@ fun DestinationsScreen(
     deleteTarget?.let { dest ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("Delete ${dest.name}?") },
-            text = { Text("This destination will be permanently removed.") },
+            title = { Text("Excluir ${dest.name}?") },
+            text = { Text("Este destino será removido permanentemente.") },
             confirmButton = {
                 TextButton(onClick = {
                     onDeleteDestination(dest.id)
                     deleteTarget = null
                 }) {
-                    Text("Delete", color = OghColors.Error)
+                    Text("Excluir", color = OghColors.Error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deleteTarget = null }) {
-                    Text("Cancel")
+                    Text("Cancelar")
                 }
             },
             containerColor = OghColors.SurfaceContainerHigh,
@@ -159,7 +159,7 @@ private fun DestinationCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
         ),
@@ -224,7 +224,7 @@ private fun DestinationCard(
                     horizontalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     Text(
-                        text = "Edit",
+                        text = "Editar",
                         style = MaterialTheme.typography.labelLarge,
                         color = OghColors.VioletLight,
                         modifier = Modifier
@@ -233,7 +233,7 @@ private fun DestinationCard(
                             .padding(horizontal = 8.dp, vertical = 6.dp),
                     )
                     Text(
-                        text = "Delete",
+                        text = "Excluir",
                         style = MaterialTheme.typography.labelLarge,
                         color = OghColors.Error.copy(alpha = 0.7f),
                         modifier = Modifier
