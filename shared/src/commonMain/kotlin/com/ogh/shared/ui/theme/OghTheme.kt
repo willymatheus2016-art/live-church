@@ -1,6 +1,8 @@
 package com.ogh.shared.ui.theme
 
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.Shapes
@@ -18,27 +20,27 @@ import androidx.compose.ui.unit.dp
  * Small high-contrast palette shared by the UI and adaptive icon.
  */
 object OghColors {
-    val Violet = Color(0xFFD946EF)
-    val VioletLight = Color(0xFFF0ABFC)
-    val VioletDark = Color(0xFF701A75)
-    val Pink = Color(0xFFF43F9E)
-    val PinkLight = Color(0xFFF9A8D4)
+    val Violet = Color(0xFFFFFFFF)
+    val VioletLight = Color(0xFFFFFFFF)
+    val VioletDark = Color(0xFF444444)
+    val Pink = Color(0xFFDDDDDD)
+    val PinkLight = Color(0xFFEEEEEE)
 
-    val SurfaceDark = Color(0xFF0B0B0E)
-    val SurfaceContainer = Color(0xFF151217)
-    val SurfaceContainerHigh = Color(0xFF1D181F)
-    val SurfaceContainerHighest = Color(0xFF28202A)
+    val SurfaceDark = Color(0xFF000000)
+    val SurfaceContainer = Color(0xFF141414)
+    val SurfaceContainerHigh = Color(0xFF202020)
+    val SurfaceContainerHighest = Color(0xFF303030)
 
-    val OnSurface = Color(0xFFF4F2F7)
-    val OnSurfaceVariant = Color(0xFFBBB7C2)
-    val OnSurfaceMuted = Color(0xFF85818C)
+    val OnSurface = Color(0xFFFFFFFF)
+    val OnSurfaceVariant = Color(0xFFBBBBBB)
+    val OnSurfaceMuted = Color(0xFF999999)
 
     val Success = Color(0xFF10B981)
     val Warning = Color(0xFFF59E0B)
     val Error = Color(0xFFEF4444)
 
-    val Outline = Color(0xFF5B465F)
-    val OutlineVariant = Color(0xFF302633)
+    val Outline = Color(0xFF666666)
+    val OutlineVariant = Color(0xFF333333)
 }
 
 /**
@@ -46,11 +48,11 @@ object OghColors {
  */
 val OghDarkColorScheme = darkColorScheme(
     primary = OghColors.Violet,
-    onPrimary = Color.White,
+    onPrimary = Color.Black,
     primaryContainer = OghColors.VioletDark,
     onPrimaryContainer = Color.White,
     secondary = OghColors.Pink,
-    onSecondary = Color.White,
+    onSecondary = Color.Black,
     secondaryContainer = OghColors.SurfaceContainerHighest,
     onSecondaryContainer = OghColors.PinkLight,
     background = OghColors.SurfaceDark,
@@ -77,14 +79,16 @@ object OghSpacing {
 }
 
 /** Gradient shared by the brand mark and the primary Go Live action. */
-val OghBrandGradient = listOf(OghColors.Pink, Color(0xFF8B5CF6))
+val OghBrandGradient = listOf(OghColors.Pink, Color(0xFF888888))
+
+val LiveChurchLightColorScheme = lightColorScheme(primary = Color.Black, onPrimary = Color.White, secondary = Color(0xFF444444), onSecondary = Color.White, primaryContainer = Color(0xFFE5E5E5), onPrimaryContainer = Color.Black, secondaryContainer = Color(0xFFE5E5E5), onSecondaryContainer = Color.Black, background = Color.White, onBackground = Color.Black, surface = Color.White, onSurface = Color.Black, surfaceVariant = Color(0xFFF2F2F2), onSurfaceVariant = Color(0xFF444444), outline = Color(0xFF777777), outlineVariant = Color(0xFFCCCCCC), surfaceContainerLow = Color(0xFFF8F8F8), surfaceContainer = Color(0xFFF0F0F0), surfaceContainerHigh = Color(0xFFE8E8E8))
 
 val OghShapes = Shapes(
     extraSmall = RoundedCornerShape(2.dp),
     small = RoundedCornerShape(4.dp),
-    medium = RoundedCornerShape(6.dp),
-    large = RoundedCornerShape(8.dp),
-    extraLarge = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(24.dp),
 )
 
 /**
@@ -166,7 +170,7 @@ val OghTypography = Typography(
 @Composable
 fun OghTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = OghDarkColorScheme,
+        colorScheme = if (isSystemInDarkTheme()) OghDarkColorScheme else LiveChurchLightColorScheme,
         typography = OghTypography,
         shapes = OghShapes,
         content = content,
