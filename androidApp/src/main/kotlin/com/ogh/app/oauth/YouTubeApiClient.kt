@@ -46,7 +46,7 @@ class YouTubeApiClient(
         accessToken: String,
         metadata: StreamMetadata,
     ): YouTubeBroadcastResult {
-        val title = metadata.title.ifBlank { "Ogh Live" }
+        val title = metadata.title.ifBlank { "Live Church" }
 
         // 1. Create broadcast
         val broadcastBody = JSONObject().apply {
@@ -126,7 +126,7 @@ class YouTubeApiClient(
         )
         val items = response.optJSONArray("items")
         if (items == null || items.length() == 0) {
-            throw YouTubeApiException("No YouTube channel is available for this account")
+            throw YouTubeApiException("Nenhum canal do YouTube disponível nesta conta")
         }
         val channel = items.getJSONObject(0)
         return YouTubeChannel(
@@ -164,7 +164,7 @@ class YouTubeApiClient(
                 throw YouTubeApiException(youTubeErrorMessage(response.code, responseBody))
             }
             runCatching { JSONObject(responseBody.ifEmpty { "{}" }) }
-                .getOrElse { throw YouTubeApiException("YouTube returned an invalid response") }
+                .getOrElse { throw YouTubeApiException("O YouTube retornou uma resposta inválida") }
         }
 }
 
@@ -178,8 +178,8 @@ private fun youTubeErrorMessage(httpCode: Int, responseBody: String): String {
     val reason = youTubeErrorReason(responseBody)
     return YOUTUBE_REASON_MESSAGES[reason] ?: when {
         httpCode == 401 -> RECONNECT_YOUTUBE_MESSAGE
-        reason != null -> "YouTube request failed (HTTP $httpCode: $reason)"
-        else -> "YouTube request failed (HTTP $httpCode)"
+        reason != null -> "Falha na solicitação ao YouTube (HTTP $httpCode: $reason)"
+        else -> "Falha na solicitação ao YouTube (HTTP $httpCode)"
     }
 }
 
@@ -195,28 +195,28 @@ private fun youTubeErrorReason(responseBody: String): String? = runCatching {
 private val YOUTUBE_REASON_PATTERN = Regex("[A-Za-z]{1,64}")
 
 private const val RECONNECT_YOUTUBE_MESSAGE =
-    "YouTube sign-in has expired or was revoked. Disconnect and reconnect YouTube."
+    "O acesso ao YouTube expirou ou foi revogado. Desconecte e reconecte a conta."
 private const val LIVE_RESTRICTED_MESSAGE =
-    "This YouTube channel can't stream live. Check YouTube Studio for live streaming restrictions."
+    "Este canal não pode transmitir ao vivo. Confira as restrições no YouTube Studio."
 private const val QUOTA_MESSAGE =
-    "Ogh's daily YouTube API limit has been reached. Try again after it resets at midnight Pacific Time."
+    "O Live Church atingiu o limite diário do YouTube. Tente após a meia-noite no horário do Pacífico."
 private const val RATE_LIMIT_MESSAGE =
-    "YouTube is receiving too many requests. Wait a minute and try again."
+    "O YouTube recebeu muitas solicitações. Aguarde um minuto e tente novamente."
 
 private val YOUTUBE_REASON_MESSAGES = mapOf(
     "liveStreamingNotEnabled" to
-        "Live streaming isn't enabled on this YouTube channel. Enable it in YouTube Studio; " +
-        "activation can take up to 24 hours.",
+        "Ative as transmissões ao vivo deste canal no YouTube Studio. " +
+        "A ativação pode levar até 24 horas.",
     "livePermissionBlocked" to LIVE_RESTRICTED_MESSAGE,
     "insufficientLivePermissions" to LIVE_RESTRICTED_MESSAGE,
     "insufficientPermissions" to
-        "Ogh doesn't have permission to manage this YouTube channel. Disconnect and reconnect YouTube.",
+        "O Live Church precisa de permissão para gerenciar este canal. Reconecte a conta do YouTube.",
     "authError" to RECONNECT_YOUTUBE_MESSAGE,
     "quotaExceeded" to QUOTA_MESSAGE,
     "dailyLimitExceeded" to QUOTA_MESSAGE,
     "rateLimitExceeded" to RATE_LIMIT_MESSAGE,
     "userRateLimitExceeded" to RATE_LIMIT_MESSAGE,
-    "accessNotConfigured" to "YouTube API access isn't enabled for this build of Ogh.",
+    "accessNotConfigured" to "O acesso à API do YouTube está desativado nesta versão do Live Church.",
 )
 
 data class YouTubeBroadcastResult(

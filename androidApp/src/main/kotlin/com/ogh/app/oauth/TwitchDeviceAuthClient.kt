@@ -19,7 +19,7 @@ class TwitchDeviceAuthClient(
     /** Resolves the authenticated broadcaster's private RTMP endpoint. */
     fun getStreamEndpoint(clientId: String, account: ProviderAccount): String {
         require(account.provider == StreamingProvider.TWITCH) { "A Twitch account is required" }
-        require(account.channelId.isNotBlank()) { "Twitch channel ID is missing; reconnect the account" }
+        require(account.channelId.isNotBlank()) { "Reconecte a conta para identificar o canal da Twitch" }
 
         val json = executeJson(
             Request.Builder()
@@ -30,7 +30,7 @@ class TwitchDeviceAuthClient(
                 .build(),
         )
         val keys = json.getJSONArray("data")
-        if (keys.length() == 0) throw TwitchAuthException("Twitch did not return a stream key")
+        if (keys.length() == 0) throw TwitchAuthException("A Twitch não retornou uma chave de transmissão")
         return "rtmp://live.twitch.tv/app/${keys.getJSONObject(0).getString("stream_key")}"
     }
 
@@ -38,7 +38,7 @@ class TwitchDeviceAuthClient(
     fun refreshAccount(clientId: String, account: ProviderAccount): ProviderAccount {
         require(account.provider == StreamingProvider.TWITCH) { "A Twitch account is required" }
         val refreshToken = account.refreshToken
-            ?: throw TwitchAuthException("Reconnect Twitch to renew access")
+            ?: throw TwitchAuthException("Reconecte a Twitch para renovar o acesso")
         val body = FormBody.Builder()
             .add("client_id", clientId)
             .add("grant_type", "refresh_token")
@@ -48,7 +48,7 @@ class TwitchDeviceAuthClient(
             Request.Builder().url("$identityBaseUrl/token").post(body).build(),
         )
         if (result.code !in 200..299) {
-            throw TwitchAuthException("Reconnect Twitch to renew access")
+            throw TwitchAuthException("Reconecte a Twitch para renovar o acesso")
         }
         return account.copy(
             accessToken = result.json.getString("access_token"),
@@ -67,7 +67,7 @@ class TwitchDeviceAuthClient(
             Request.Builder().url("$identityBaseUrl/revoke").post(body).build(),
         )
         if (result.code !in 200..299) {
-            throw TwitchAuthException("Could not revoke Twitch access")
+            throw TwitchAuthException("Falha ao revogar o acesso à Twitch")
         }
     }
 
@@ -117,7 +117,7 @@ class TwitchDeviceAuthClient(
                 channelId = user.id,
             )
         }
-        throw TwitchAuthException("Twitch authorization expired")
+        throw TwitchAuthException("A autorização da Twitch expirou")
     }
 
     private fun requestToken(clientId: String, deviceCode: String): TwitchToken? {
@@ -136,8 +136,8 @@ class TwitchDeviceAuthClient(
             when (result.json.optString("message")) {
                 "authorization_pending" -> return null
                 "slow_down" -> throw TwitchSlowDownException()
-                "access_denied" -> throw TwitchAuthException("Authorization was denied")
-                "expired_token" -> throw TwitchAuthException("Device code expired")
+                "access_denied" -> throw TwitchAuthException("Autorização negada")
+                "expired_token" -> throw TwitchAuthException("O código do dispositivo expirou")
             }
         }
         if (result.code !in 200..299) throw apiException(result)
@@ -158,7 +158,7 @@ class TwitchDeviceAuthClient(
                 .build(),
         )
         val users = json.getJSONArray("data")
-        if (users.length() == 0) throw TwitchAuthException("Twitch account was not returned")
+        if (users.length() == 0) throw TwitchAuthException("A Twitch não informou a conta")
         val user = users.getJSONObject(0)
         return TwitchUser(
             id = user.getString("id"),
@@ -187,7 +187,7 @@ class TwitchDeviceAuthClient(
 
     private fun apiException(response: TwitchResponse): TwitchAuthException {
         val message = response.json.optString("message").ifBlank { "HTTP ${response.code}" }
-        return TwitchAuthException("Twitch authentication failed: $message")
+        return TwitchAuthException("Falha na autenticação da Twitch: $message")
     }
 
     private companion object {

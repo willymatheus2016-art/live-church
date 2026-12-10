@@ -181,7 +181,7 @@ remain subject to the selected camera, hardware encoder, and destination; an
 unsupported preparation fails visibly without starting a partial session.
 
 Resolution labels use the conventional short edge. For a camera session, Ogh
-samples physical orientation when preparation begins: landscape uses the listed
+uses the selected output format when preparation begins: landscape uses the listed
 width×height, while portrait swaps it. The encoded canvas remains fixed until
 the session ends because changing H.264 geometry requires encoder preparation.
 
@@ -235,7 +235,7 @@ make a private copy. Selecting the logo releases the prior persisted URI grant.
 If the document cannot be decoded, rendering falls back to the logo.
 
 The bitmap uses bounded decoding, center-crop scaling, encoder dimensions, and
-RootEncoder's GL filter API. Hide/Show clears or applies that single filter and
+RootEncoder's GL filter API. Hide/Show switches between a neutral pause slate and the live image-adjustment shader and
 requests a keyframe so the change reaches viewers promptly. Audio is independent
 and remains live with the source selected before preparation. **Show Video**
 reveals the selected screen or camera without rebuilding capture or intended
@@ -275,7 +275,7 @@ Navigation away from Stream is rejected while
 encoding, audio, metadata, and pause-slate inputs stable while the dedicated
 live source controls remain usable.
 
-Ogh uses one dark Material 3 theme:
+Live Church follows the system light or dark Material 3 theme:
 
 - near-black `#0B0B0E` background;
 - dark flat, border-free rounded surfaces with dividers where rows share a card;
@@ -435,8 +435,7 @@ switching, and resume immediately reapply that cached value instead of waiting
 for another sensor event. A display-derived value is only the startup fallback
 until the first physical sensor reading.
 
-The video encoder is always prepared with rotation 0 and the configured
-landscape width×height. Physical camera orientation is applied to the camera
+The encoder accepts landscape capture dimensions and the chosen output rotation (0 for horizontal, 90 for vertical). Physical camera orientation is applied to the camera
 texture. The stream portrait viewport follows the current physical orientation.
 The preview counter-rotation and preview portrait flag remain independent.
 Changing device orientation does not rebuild the encoder or RTMP clients.

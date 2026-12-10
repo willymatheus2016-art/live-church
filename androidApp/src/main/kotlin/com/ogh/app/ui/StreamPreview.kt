@@ -56,18 +56,18 @@ fun StreamPreview(
 
     when {
         streamState == StreamState.PAUSED -> PreviewMessage(
-            title = "Video hidden",
-            message = "The pause image is live while the stream stays connected.",
+            title = "Vídeo oculto",
+            message = "A imagem de pausa está no ar. A transmissão continua conectada.",
             modifier = modifier,
         )
         !videoSettings.source.usesCamera && streamState != StreamState.STREAMING -> PreviewMessage(
-            title = "Screen selected",
-            message = "Android will ask what to share when you tap Go Live.",
+            title = "Captura de tela selecionada",
+            message = "Ao iniciar a live, escolha qual tela compartilhar.",
             modifier = modifier,
         )
         videoSettings.source.usesCamera && !hasCameraPermission -> PreviewMessage(
-            title = "Camera preview",
-            message = "Tap Camera to allow camera access.",
+            title = "Prévia da câmera",
+            message = "Toque em Câmera para permitir o acesso.",
             modifier = modifier,
         )
         else -> CaptureSurface(
@@ -136,6 +136,7 @@ private fun CaptureSurface(
         previewSurface,
         videoSettings.source,
         videoSettings.resolution,
+        videoSettings.outputFormat,
         videoSettings.fps,
         videoSettings.bitrate,
         streamState,

@@ -11,7 +11,7 @@ tags: [oauth, network]
     commands:
       - launchApp:
           clearState: true
-      - tapOn: "Connect Twitch"
+      - tapOn: "Conectar Twitch"
       - runFlow:
           when:
             visible: "Accept & continue"

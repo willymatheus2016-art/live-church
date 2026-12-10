@@ -39,7 +39,7 @@ class StreamViewModelTest {
     @Test
     fun initialStatusMessage_isReady() {
         val vm = StreamViewModel()
-        assertEquals("Ready to stream", vm.statusMessage.value)
+        assertEquals("Pronto para transmitir", vm.statusMessage.value)
     }
 
     @Test
@@ -187,11 +187,11 @@ class StreamViewModelTest {
         assertTrue(vm.beginPreparing())
 
         assertEquals(
-            "Stop streaming to change setup.",
+            "Encerre a transmissão para alterar a configuração.",
             vm.addDestination("Other", "rtmps://other.example/live", "key"),
         )
         assertEquals(
-            "Stop streaming to change setup.",
+            "Encerre a transmissão para alterar a configuração.",
             vm.updateDestination(
                 destination.id,
                 "Changed",
@@ -266,7 +266,7 @@ class StreamViewModelTest {
         val vm = StreamViewModel()
         vm.stopStreaming()
         assertEquals(StreamState.STOPPED, vm.streamState.value)
-        assertEquals("Stream stopped", vm.statusMessage.value)
+        assertEquals("Transmissão encerrada", vm.statusMessage.value)
     }
 
     @Test
@@ -298,7 +298,7 @@ class StreamViewModelTest {
         vm.onDisconnect()
 
         assertEquals(StreamState.STOPPED, vm.streamState.value)
-        assertEquals("Stream stopped", vm.statusMessage.value)
+        assertEquals("Transmissão encerrada", vm.statusMessage.value)
     }
 
     @Test
@@ -316,7 +316,7 @@ class StreamViewModelTest {
         vm.startPreparedStream()
 
         assertEquals(StreamState.IDLE, vm.streamState.value)
-        assertEquals("Ready to stream", vm.statusMessage.value)
+        assertEquals("Pronto para transmitir", vm.statusMessage.value)
     }
 
     @Test
@@ -327,7 +327,7 @@ class StreamViewModelTest {
         vm.startPreparedStream()
 
         assertEquals(StreamState.STREAMING, vm.streamState.value)
-        assertEquals("Live", vm.statusMessage.value)
+        assertEquals("Ao vivo", vm.statusMessage.value)
     }
 
     @Test

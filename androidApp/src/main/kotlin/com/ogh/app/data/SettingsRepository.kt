@@ -1,5 +1,6 @@
 package org.aossie.ogh.data
 
+import com.ogh.shared.domain.ImageAdjustments
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -59,6 +60,15 @@ internal object SettingsJsonCodec {
             put("bitrate", settings.videoSettings.bitrate)
             put("lockOrientation", settings.videoSettings.lockOrientation)
             put("keepScreenAwake", settings.videoSettings.keepScreenAwake)
+            put("outputFormat", settings.videoSettings.outputFormat.name)
+            put("image", JSONObject().apply {
+                put("brightness", settings.videoSettings.image.brightness)
+                put("contrast", settings.videoSettings.image.contrast)
+                put("saturation", settings.videoSettings.image.saturation)
+                put("temperature", settings.videoSettings.image.temperature)
+                put("exposure", settings.videoSettings.image.exposure)
+                put("sharpness", settings.videoSettings.image.sharpness)
+            })
             put("pauseImageUri", settings.videoSettings.pauseImageUri)
         })
         put("audio", JSONObject().apply {
@@ -80,6 +90,7 @@ internal object SettingsJsonCodec {
         val json = JSONObject(encoded)
         val defaults = AppSettings()
         val video = json.optJSONObject("video")
+        val image = video?.optJSONObject("image")
         val audio = json.optJSONObject("audio")
         val metadata = json.optJSONObject("metadata")
 
@@ -102,6 +113,15 @@ internal object SettingsJsonCodec {
                     "keepScreenAwake",
                     defaults.videoSettings.keepScreenAwake,
                 ) ?: defaults.videoSettings.keepScreenAwake,
+                outputFormat = enumValue(video?.optString("outputFormat"), defaults.videoSettings.outputFormat),
+                image = ImageAdjustments(
+                    brightness = image?.optInt("brightness", 0)?.coerceIn(-100, 100) ?: 0,
+                    contrast = image?.optInt("contrast", 0)?.coerceIn(-100, 100) ?: 0,
+                    saturation = image?.optInt("saturation", 0)?.coerceIn(-100, 100) ?: 0,
+                    temperature = image?.optInt("temperature", 0)?.coerceIn(-100, 100) ?: 0,
+                    exposure = image?.optInt("exposure", 0)?.coerceIn(-100, 100) ?: 0,
+                    sharpness = image?.optInt("sharpness", 0)?.coerceIn(0, 100) ?: 0,
+                ),
                 pauseImageUri = video?.nullableString("pauseImageUri"),
             ),
             audioSettings = AudioSettings(
@@ -122,6 +142,7 @@ internal object SettingsJsonCodec {
             ),
             streamMetadata = StreamMetadata(
                 title = metadata?.optString("title", defaults.streamMetadata.title)
+                    ?.takeUnless { it == "Ogh Live" }
                     ?: defaults.streamMetadata.title,
                 description = metadata?.optString(
                     "description",

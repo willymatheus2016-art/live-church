@@ -74,7 +74,7 @@ fun AccountsScreen(
             Text(
                 text = "Conecte suas plataformas para gerenciar transmissões diretamente pelo Live Church.",
                 style = MaterialTheme.typography.bodySmall,
-                color = OghColors.OnSurfaceMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
 
@@ -101,7 +101,7 @@ private fun ProviderCard(
     onDisconnect: () -> Unit,
 ) {
     val isConnected = account != null
-    val providerColor = colorFromHex(provider.colorHex, OghColors.Violet)
+    val providerColor = colorFromHex(provider.colorHex, MaterialTheme.colorScheme.primary)
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -139,13 +139,13 @@ private fun ProviderCard(
                     Text(
                         text = account.userName,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OghColors.OnSurfaceMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else if (!isConnected) {
                     Text(
                         text = "Não conectado",
                         style = MaterialTheme.typography.bodySmall,
-                        color = OghColors.OnSurfaceMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package com.ogh.shared.ui
 
+import com.ogh.shared.domain.ImageAdjustments
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -96,6 +97,7 @@ private val ControlHeight = 56.dp
 @Composable
 fun PreviewScreen(
     state: PreviewUiState,
+    onImageChanged: (ImageAdjustments) -> Unit,
     previewContent: @Composable (Modifier) -> Unit,
     onSelectScreen: () -> Unit,
     onSelectCamera: () -> Unit,
@@ -159,10 +161,14 @@ fun PreviewScreen(
                     verticalArrangement = Arrangement.spacedBy(OghSpacing.Medium),
                 ) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 38.dp)) {
-                        OghMark(
+                        if (!isPreparing && !isPaused) {
+                            ImageAdjustmentControls(state.videoSettings.image, onImageChanged)
+                        }
+                        if (!isActive) OghMark(
+                            ink = Color.White,
                             modifier = Modifier
                                 .size(38.dp)
-                                .align(Alignment.Center),
+                                .align(Alignment.CenterEnd),
                         )
                         if (isActive) {
                             LiveBadge(
@@ -490,7 +496,7 @@ private fun StopConfirmation(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Continuar live") }
         },
-        containerColor = OghColors.SurfaceContainerHigh,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     )
 }
 
@@ -646,7 +652,7 @@ private fun GoLiveButton(
         shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
-            contentColor = Color.White,
+            contentColor = Color.Black,
             disabledContainerColor = Color.Transparent,
             disabledContentColor = if (isPreparing) Color.White else OghColors.OnSurfaceMuted,
         ),
@@ -672,28 +678,30 @@ private fun GoLiveButton(
 
 /** Platform-neutral single-stroke Ogh mark used by every Compose target. */
 @Composable
-fun OghMark(modifier: Modifier = Modifier) {
+fun OghMark(modifier: Modifier = Modifier, ink: Color = LocalContentColor.current) {
     Canvas(modifier = modifier.semantics { contentDescription = "Live Church" }) {
-        val scaleX = size.width / 54f
-        val scaleY = size.height / 60f
-        val path = Path().apply {
-            moveTo(4f * scaleX, 3f * scaleY)
-            lineTo(49f * scaleX, 30f * scaleY)
-            lineTo(4f * scaleX, 57f * scaleY)
-            lineTo(4f * scaleX, 15f * scaleY)
-            lineTo(35f * scaleX, 33f * scaleY)
-            lineTo(12f * scaleX, 47f * scaleY)
-            lineTo(12f * scaleX, 27f * scaleY)
-            lineTo(24f * scaleX, 34f * scaleY)
+        val w = size.width
+        val h = size.height
+        val outline = Path().apply {
+            moveTo(w * .08f, h * .52f)
+            lineTo(w * .5f, h * .24f)
+            lineTo(w * .92f, h * .52f)
+            moveTo(w * .5f, h * .24f)
+            lineTo(w * .5f, h * .04f)
+            moveTo(w * .40f, h * .11f)
+            lineTo(w * .60f, h * .11f)
+            moveTo(w * .18f, h * .49f)
+            lineTo(w * .18f, h * .89f)
+            lineTo(w * .82f, h * .89f)
+            lineTo(w * .82f, h * .49f)
         }
-        drawPath(
-            path = path,
-            brush = Brush.linearGradient(OghBrandGradient),
-            style = Stroke(
-                width = 6f * minOf(scaleX, scaleY),
-                cap = StrokeCap.Round,
-                join = StrokeJoin.Round,
-            ),
-        )
+        drawPath(outline, color = ink, style = Stroke(width = w * .065f,
+            cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(Path().apply {
+            moveTo(w * .43f, h * .44f)
+            lineTo(w * .64f, h * .59f)
+            lineTo(w * .43f, h * .73f)
+            close()
+        }, color = ink)
     }
 }

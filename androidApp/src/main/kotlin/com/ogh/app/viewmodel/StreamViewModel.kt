@@ -1,5 +1,6 @@
 package org.aossie.ogh.viewmodel
 
+import com.ogh.shared.domain.ImageAdjustments
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -50,7 +51,7 @@ class StreamViewModel(
     private val _streamState = MutableStateFlow(StreamState.IDLE)
     val streamState: StateFlow<StreamState> = _streamState.asStateFlow()
 
-    private val _statusMessage = MutableStateFlow("Ready to stream")
+    private val _statusMessage = MutableStateFlow("Pronto para transmitir")
     val statusMessage: StateFlow<String> = _statusMessage.asStateFlow()
 
     private val _streamingStats = MutableStateFlow(StreamingStats())
@@ -123,7 +124,7 @@ class StreamViewModel(
         val error = RtmpValidator.validateDestination(url, key, name)
         if (error != null) return error
 
-        val existing = destinationRepository.getById(id) ?: return "Destination not found"
+        val existing = destinationRepository.getById(id) ?: return "Destino não encontrado"
         destinationRepository.updateDestination(
             existing.copy(
                 name = name.trim(),
@@ -167,6 +168,13 @@ class StreamViewModel(
     fun updateVideoSettings(settings: VideoSettings) {
         if (_streamState.value.locksConfiguration) return
         _videoSettings.value = settings
+        persistSettings()
+    }
+
+    fun updateImageAdjustments(image: ImageAdjustments) {
+        if (!_settingsLoaded.value || _streamState.value == StreamState.PREPARING) return
+        _videoSettings.value = _videoSettings.value.copy(image = image)
+        ScreenCaptureService.instance?.updateImageAdjustments(image)
         persistSettings()
     }
 
@@ -249,9 +257,9 @@ class StreamViewModel(
      * @return null if valid, or an error message.
      */
     fun validateForStreaming(): String? {
-        if (!_settingsLoaded.value) return "Settings are still loading. Try again in a moment."
+        if (!_settingsLoaded.value) return "Aguarde o carregamento das configurações."
         val enabled = destinationRepository.getEnabledDestinations()
-        if (enabled.isEmpty()) return "No enabled destinations. Add at least one destination."
+        if (enabled.isEmpty()) return "Ative ao menos um destino para transmitir."
         return null
     }
 
@@ -259,7 +267,7 @@ class StreamViewModel(
     fun beginPreparing(): Boolean {
         if (_streamState.value.locksConfiguration) return false
         _streamState.value = StreamState.PREPARING
-        _statusMessage.value = "Preparing stream…"
+        _statusMessage.value = "Preparando transmissão…"
         stopRequested = false
         return true
     }
@@ -291,13 +299,13 @@ class StreamViewModel(
         }
         val service = ScreenCaptureService.instance ?: run {
             _streamState.value = StreamState.ERROR
-            _statusMessage.value = "Service not available"
+            _statusMessage.value = "Serviço indisponível"
             log(Subsystems.SERVICE, LogLevel.ERROR, "ScreenCaptureService instance is null")
             return
         }
 
         _streamState.value = StreamState.PREPARING
-        _statusMessage.value = "Preparing stream…"
+        _statusMessage.value = "Preparando transmissão…"
         log(Subsystems.CAPTURE, LogLevel.INFO, "Capture permissions granted; preparing stream")
 
         service.connectionCallback = this
@@ -305,7 +313,7 @@ class StreamViewModel(
         val endpoints = enabledStreamEndpoints()
         if (endpoints.isEmpty()) {
             _streamState.value = StreamState.ERROR
-            _statusMessage.value = "No stream endpoints are available"
+            _statusMessage.value = "Nenhum destino disponível para transmitir"
             service.abortPreparation()
             return
         }
@@ -320,7 +328,7 @@ class StreamViewModel(
         )
         if (!prepared) {
             _streamState.value = StreamState.ERROR
-            _statusMessage.value = "Failed to prepare capture source"
+            _statusMessage.value = "Falha ao preparar a captura"
             log(Subsystems.ENCODER, LogLevel.ERROR, "Failed to prepare stream encoders")
             service.abortPreparation()
             return
@@ -337,7 +345,7 @@ class StreamViewModel(
             streamStartTimeMs = 0
 
             preparationFailed(
-                "Failed to start all stream destinations",
+                "Falha ao iniciar a transmissão nos destinos",
             )
 
             service.abortPreparation()
@@ -349,10 +357,10 @@ class StreamViewModel(
         if (_streamState.value != StreamState.STREAMING) return
         if (ScreenCaptureService.instance?.pauseVideo() == true) {
             _streamState.value = StreamState.PAUSED
-            _statusMessage.value = "Video hidden — audio remains live"
+            _statusMessage.value = "Vídeo oculto. O áudio continua ao vivo."
             log(Subsystems.CAPTURE, LogLevel.INFO, "Video replaced with pause image")
         } else {
-            _statusMessage.value = "Could not hide video"
+            _statusMessage.value = "Falha ao ocultar o vídeo"
         }
     }
 
@@ -361,10 +369,10 @@ class StreamViewModel(
         if (_streamState.value != StreamState.PAUSED) return
         if (ScreenCaptureService.instance?.resumeVideo() == true) {
             _streamState.value = StreamState.STREAMING
-            _statusMessage.value = "Live"
+            _statusMessage.value = "Ao vivo"
             log(Subsystems.CAPTURE, LogLevel.INFO, "Live video restored")
         } else {
-            _statusMessage.value = "Could not restore video"
+            _statusMessage.value = "Falha ao restaurar o vídeo"
         }
     }
 
@@ -377,12 +385,12 @@ class StreamViewModel(
         if (_streamState.value !in setOf(StreamState.STREAMING, StreamState.PAUSED)) return
         if (_isSourceSwitching.value || source == _videoSettings.value.source) return
         val service = ScreenCaptureService.instance ?: run {
-            _statusMessage.value = "Streaming service is unavailable"
+            _statusMessage.value = "Serviço de transmissão indisponível"
             return
         }
 
         _isSourceSwitching.value = true
-        _statusMessage.value = "Switching to ${source.displayName}…"
+        _statusMessage.value = "Trocando para ${source.displayName}…"
         viewModelScope.launch {
             try {
                 val switched = withContext(Dispatchers.IO) {
@@ -393,13 +401,13 @@ class StreamViewModel(
                         _videoSettings.value = _videoSettings.value.copy(source = source)
                         persistSettings()
                         _statusMessage.value = if (_streamState.value == StreamState.PAUSED) {
-                            "Video hidden — ${source.displayName} selected"
+                            "Vídeo oculto. Fonte selecionada: ${source.displayName}"
                         } else {
-                            "Live"
+                            "Ao vivo"
                         }
                         log(Subsystems.CAPTURE, LogLevel.INFO, "Live video source changed")
                     } else {
-                        _statusMessage.value = "Could not switch video source"
+                        _statusMessage.value = "Falha ao trocar a fonte de vídeo"
                     }
                 }
             } finally {
@@ -424,7 +432,7 @@ class StreamViewModel(
         stopRequested = true
         ScreenCaptureService.instance?.finishSession()
         _streamState.value = StreamState.STOPPED
-        _statusMessage.value = "Stream stopped"
+        _statusMessage.value = "Transmissão encerrada"
         _isSourceSwitching.value = false
         _streamingStats.value = StreamingStats()
         providerEndpoints = emptyMap()
@@ -450,14 +458,14 @@ class StreamViewModel(
 
     override fun onConnectionStarted(url: String) {
         _streamState.value = StreamState.PREPARING
-        _statusMessage.value = "Connecting…"
+        _statusMessage.value = "Conectando…"
         log(Subsystems.RTMP, LogLevel.INFO, "Connection started")
     }
 
     override fun onConnectionSuccess() {
         if (_streamState.value != StreamState.PAUSED) {
             _streamState.value = StreamState.STREAMING
-            _statusMessage.value = "Live"
+            _statusMessage.value = "Ao vivo"
         }
         log(Subsystems.RTMP, LogLevel.INFO, "Connection successful — stream is live")
     }
@@ -476,18 +484,18 @@ class StreamViewModel(
     override fun onConnectionFailed(reason: String) {
         if (stopRequested) return
         _streamState.value = StreamState.ERROR
-        _statusMessage.value = "Connection failed: $reason"
-        log(Subsystems.RTMP, LogLevel.ERROR, "Connection failed: $reason")
+        _statusMessage.value = "Falha na conexão: $reason"
+        log(Subsystems.RTMP, LogLevel.ERROR, "Falha na conexão: $reason")
     }
 
     override fun onDisconnect() {
         if (stopRequested) {
             _streamState.value = StreamState.STOPPED
-            _statusMessage.value = "Stream stopped"
+            _statusMessage.value = "Transmissão encerrada"
             return
         }
         _streamState.value = StreamState.STOPPED
-        _statusMessage.value = "Disconnected"
+        _statusMessage.value = "Desconectado"
         _streamingStats.value = StreamingStats()
         log(Subsystems.RTMP, LogLevel.WARNING, "Disconnected from server")
     }
@@ -495,12 +503,12 @@ class StreamViewModel(
     override fun onAuthError() {
         if (stopRequested) return
         _streamState.value = StreamState.ERROR
-        _statusMessage.value = "Authentication failed"
+        _statusMessage.value = "Falha na autenticação"
         log(Subsystems.RTMP, LogLevel.ERROR, "Authentication error")
     }
 
     override fun onAuthSuccess() {
-        _statusMessage.value = "Authenticated"
+        _statusMessage.value = "Conectado"
         log(Subsystems.RTMP, LogLevel.INFO, "Authentication successful")
     }
 
@@ -511,7 +519,7 @@ class StreamViewModel(
     private fun generateId(): String = "dest-${System.currentTimeMillis()}-${idCounter++}"
 
     private companion object {
-        const val CONFIGURATION_LOCKED_MESSAGE = "Stop streaming to change setup."
+        const val CONFIGURATION_LOCKED_MESSAGE = "Encerre a transmissão para alterar a configuração."
         val LOGGER: Logger = Logger.getLogger(StreamViewModel::class.java.name)
     }
 }

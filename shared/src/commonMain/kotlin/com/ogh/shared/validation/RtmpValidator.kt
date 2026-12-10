@@ -66,9 +66,9 @@ object RtmpValidator {
      * @return null if valid, or an error message string.
      */
     fun validateDestination(url: String, key: String, name: String): String? {
-        if (!isValidName(name)) return "Destination name is required (max 50 characters)."
-        if (!isValidUrl(url)) return "Invalid RTMP URL. Must start with rtmp:// or rtmps://"
-        if (!isValidStreamKey(key)) return "Invalid stream key. Must be non-empty with no spaces."
+        if (!isValidName(name)) return "Informe um nome de até 50 caracteres."
+        if (!isValidUrl(url)) return "Informe um endereço iniciado por rtmp:// ou rtmps://."
+        if (!isValidStreamKey(key)) return "Informe uma chave de transmissão sem espaços."
         return null
     }
 }

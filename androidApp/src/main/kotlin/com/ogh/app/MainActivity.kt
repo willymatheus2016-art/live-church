@@ -177,11 +177,11 @@ class MainActivity : ComponentActivity() {
         } else {
             if (pendingAudio != null) {
                 pendingLiveAudioSettings = null
-                viewModel.reportLiveAudioFailure("Screen capture permission denied")
+                viewModel.reportLiveAudioFailure("Permissão para capturar a tela negada")
             } else if (!isLiveSwitch && continuesGoLive(viewModel.streamState.value)) {
-                viewModel.preparationFailed("Screen capture permission denied", isError = false)
+                viewModel.preparationFailed("Permissão para capturar a tela negada", isError = false)
             }
-            Toast.makeText(this, "Screen capture permission denied", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Permissão para capturar a tela negada", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -196,10 +196,10 @@ class MainActivity : ComponentActivity() {
                 continueLiveAudioUpdate(pendingAudio)
             } else {
                 pendingLiveAudioSettings = null
-                viewModel.reportLiveAudioFailure("Audio permission denied")
+                viewModel.reportLiveAudioFailure("Permissão para usar o áudio negada")
                 Toast.makeText(
                     this,
-                    "Audio permission is required for this audio source",
+                    "Permita o acesso ao áudio para usar esta fonte",
                     Toast.LENGTH_SHORT,
                 ).show()
             }
@@ -211,8 +211,8 @@ class MainActivity : ComponentActivity() {
         if (granted) {
             checkCameraPermissionAndContinue()
         } else {
-            viewModel.preparationFailed("Audio permission denied", isError = false)
-            Toast.makeText(this, "Audio permission is required for the selected sources", Toast.LENGTH_SHORT).show()
+            viewModel.preparationFailed("Permissão para usar o áudio negada", isError = false)
+            Toast.makeText(this, "Permita o acesso ao áudio para usar as fontes selecionadas", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -228,7 +228,7 @@ class MainActivity : ComponentActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "Camera permission is required for camera preview and streaming",
+                    "Permita o acesso à câmera para ver a prévia e transmitir",
                     Toast.LENGTH_SHORT,
                 ).show()
             }
@@ -238,8 +238,8 @@ class MainActivity : ComponentActivity() {
         if (granted) {
             requestProjectionOrStart()
         } else {
-            viewModel.preparationFailed("Camera permission denied", isError = false)
-            Toast.makeText(this, "Camera permission is required for camera streaming", Toast.LENGTH_SHORT).show()
+            viewModel.preparationFailed("Permissão para usar a câmera negada", isError = false)
+            Toast.makeText(this, "Permita o acesso à câmera para transmitir", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -255,7 +255,7 @@ class MainActivity : ComponentActivity() {
                 Intent.FLAG_GRANT_READ_URI_PERMISSION,
             )
         }.onFailure {
-            Toast.makeText(this, "Could not keep access to that image", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Não foi possível manter o acesso à imagem", Toast.LENGTH_LONG).show()
             return@registerForActivityResult
         }
         if (previous != null && previous != uri) releasePauseImagePermission(previous)
@@ -302,7 +302,7 @@ class MainActivity : ComponentActivity() {
                                 Toast.makeText(
                                     this@MainActivity,
                                     channelResult.exceptionOrNull()?.message
-                                        ?: "Could not load the YouTube channel",
+                                        ?: "Falha ao carregar o canal do YouTube",
                                     Toast.LENGTH_LONG,
                                 ).show()
                                 return@launch
@@ -315,7 +315,7 @@ class MainActivity : ComponentActivity() {
                             oauthManager.disconnect(provider)
                             Toast.makeText(
                                 this@MainActivity,
-                                "Secure account storage is unavailable",
+                                "Armazenamento seguro da conta indisponível",
                                 Toast.LENGTH_LONG,
                             ).show()
                             return@launch
@@ -323,19 +323,19 @@ class MainActivity : ComponentActivity() {
                         viewModel.addProviderDestination(resolvedAccount.provider)
                         Toast.makeText(
                             this@MainActivity,
-                            "Connected to ${provider.displayName}",
+                            "Conta conectada a ${provider.displayName}",
                             Toast.LENGTH_SHORT,
                         ).show()
                     }
                 },
                 onError = { error ->
                     runOnUiThread {
-                        Toast.makeText(this, "Auth failed: $error", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Falha na autenticação: $error", Toast.LENGTH_LONG).show()
                     }
                 },
             )
         } else {
-            Toast.makeText(this, "Authentication cancelled", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Autenticação cancelada", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -467,6 +467,7 @@ class MainActivity : ComponentActivity() {
                                         modifier = modifier,
                                     )
                                 },
+                                onImageChanged = viewModel::updateImageAdjustments,
                                 onSelectScreen = { onVideoSourceRequested(VideoSource.SCREEN) },
                                 onSelectCamera = ::onCameraControlRequested,
                                 onToggleMicrophone = ::onMicrophoneToggleRequested,
@@ -498,7 +499,7 @@ class MainActivity : ComponentActivity() {
                                 existing = editDestinationId?.let(viewModel.destinationRepository::getById),
                                 onSubmit = { existing, name, url, key, colorHex ->
                                     if (existing == null) {
-                                        "Destination not found"
+                                        "Destino não encontrado"
                                     } else {
                                         viewModel.updateDestination(
                                             existing.id,
@@ -723,10 +724,10 @@ class MainActivity : ComponentActivity() {
         if (applied) {
             viewModel.commitLiveAudioSettings(settings)
         } else {
-            viewModel.reportLiveAudioFailure("Could not change audio source")
+            viewModel.reportLiveAudioFailure("Falha ao trocar a fonte de áudio")
             Toast.makeText(
                 this,
-                "Could not change audio source",
+                "Falha ao trocar a fonte de áudio",
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -737,7 +738,7 @@ class MainActivity : ComponentActivity() {
             current = viewModel.videoSettings.value.source,
             availableSources = availableVideoSources,
         ) ?: run {
-            Toast.makeText(this, "No compatible camera is available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Nenhuma câmera compatível disponível", Toast.LENGTH_SHORT).show()
             return
         }
         onVideoSourceRequested(target)
@@ -747,7 +748,7 @@ class MainActivity : ComponentActivity() {
         if (viewModel.streamState.value == com.ogh.shared.domain.StreamState.PREPARING) return
         if (source.usesCamera) {
             if (!hasCamera(source)) {
-                Toast.makeText(this, "The selected camera is unavailable", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "A câmera selecionada está indisponível", Toast.LENGTH_SHORT).show()
                 return
             }
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) !=
@@ -793,7 +794,7 @@ class MainActivity : ComponentActivity() {
         if (intent == null) {
             Toast.makeText(
                 this,
-                "No ${provider.displayName} client ID configured. Set ${provider.name.lowercase()}_client_id in res/values/strings.xml",
+                "O acesso a ${provider.displayName} ainda não foi configurado neste aplicativo.",
                 Toast.LENGTH_LONG,
             ).show()
             return
@@ -807,7 +808,7 @@ class MainActivity : ComponentActivity() {
         if (clientId == null) {
             Toast.makeText(
                 this,
-                "No Twitch client ID configured. Set twitch_client_id in res/values/strings.xml",
+                "O acesso à Twitch ainda não foi configurado neste aplicativo.",
                 Toast.LENGTH_LONG,
             ).show()
             return
@@ -821,21 +822,21 @@ class MainActivity : ComponentActivity() {
                 startActivity(Intent(Intent.ACTION_VIEW, authorization.verificationUri.toUri()))
                 Toast.makeText(
                     this@MainActivity,
-                    "Approve code ${authorization.userCode} in Twitch",
+                    "Confirme o código ${authorization.userCode} na Twitch",
                     Toast.LENGTH_LONG,
                 ).show()
                 val account = withContext(Dispatchers.IO) {
                     twitchAuthClient.awaitAccount(clientId, authorization)
                 }
                 if (!tokenManager.saveAccount(account)) {
-                    error("Secure token storage is unavailable")
+                    error("Armazenamento seguro de acesso indisponível")
                 }
                 viewModel.addProviderDestination(StreamingProvider.TWITCH)
-                Toast.makeText(this@MainActivity, "Connected to Twitch", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, "Conta conectada à Twitch", Toast.LENGTH_SHORT).show()
             }.onFailure { error ->
                 Toast.makeText(
                     this@MainActivity,
-                    error.message ?: "Twitch authentication failed",
+                    error.message ?: "Falha ao entrar na Twitch",
                     Toast.LENGTH_LONG,
                 ).show()
             }
@@ -853,14 +854,14 @@ class MainActivity : ComponentActivity() {
                 if (revoked.isFailure) {
                     Toast.makeText(
                         this@MainActivity,
-                        "Could not revoke YouTube access. Check your connection and try again.",
+                        "Falha ao revogar o acesso ao YouTube. Confira a conexão e tente novamente.",
                         Toast.LENGTH_LONG,
                     ).show()
                     return@launch
                 }
             } else if (provider == StreamingProvider.TWITCH) {
                 val clientId = OAuthConfig.getClientId(provider, this@MainActivity)
-                    ?: error("Configure the Twitch client ID")
+                    ?: error("Configure o ID de cliente da Twitch")
                 val revoked = runCatching {
                     withContext(Dispatchers.IO) {
                         twitchAuthClient.revoke(clientId, account.accessToken)
@@ -869,7 +870,7 @@ class MainActivity : ComponentActivity() {
                 if (revoked.isFailure) {
                     Toast.makeText(
                         this@MainActivity,
-                        "Could not revoke Twitch access. Check your connection and try again.",
+                        "Falha ao revogar o acesso à Twitch. Confira a conexão e tente novamente.",
                         Toast.LENGTH_LONG,
                     ).show()
                     return@launch
@@ -879,7 +880,7 @@ class MainActivity : ComponentActivity() {
             viewModel.removeProviderDestination(provider)
             Toast.makeText(
                 this@MainActivity,
-                "Disconnected from ${provider.displayName}",
+                "Conta desconectada de ${provider.displayName}",
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -909,13 +910,13 @@ class MainActivity : ComponentActivity() {
             buildMap {
                 if (DestinationType.TWITCH_OAUTH in enabledTypes) {
                     var account = tokenManager.getAccount(StreamingProvider.TWITCH)
-                        ?: error("Reconnect Twitch before going live")
+                        ?: error("Reconecte a Twitch antes de iniciar a live")
                     val clientId = OAuthConfig.getClientId(StreamingProvider.TWITCH, this@MainActivity)
-                        ?: error("Configure the Twitch client ID")
+                        ?: error("Configure o ID de cliente da Twitch")
                     if (account.expiresAtMs <= System.currentTimeMillis() + TOKEN_EXPIRY_SKEW_MS) {
                         account = twitchAuthClient.refreshAccount(clientId, account)
                         if (!tokenManager.saveAccount(account)) {
-                            error("Secure token storage is unavailable")
+                            error("Armazenamento seguro de acesso indisponível")
                         }
                     }
                     put(
@@ -936,7 +937,7 @@ class MainActivity : ComponentActivity() {
 
     private suspend fun getValidYouTubeAccessToken(): String {
         val account = tokenManager.getAccount(StreamingProvider.YOUTUBE)
-            ?: error("Reconnect YouTube before going live")
+            ?: error("Reconecte o YouTube antes de iniciar a live")
         if (account.expiresAtMs > System.currentTimeMillis() + TOKEN_EXPIRY_SKEW_MS) {
             return account.accessToken
         }
@@ -980,7 +981,7 @@ class MainActivity : ComponentActivity() {
         if (videoSettings.source.usesCamera) {
             if (!hasCamera(videoSettings.source)) {
                 val message =
-                    "The selected ${videoSettings.source.displayName.lowercase()} is unavailable"
+                    "Fonte indisponível: ${videoSettings.source.displayName}"
                 viewModel.preparationFailed(message)
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 return
@@ -1032,7 +1033,7 @@ class MainActivity : ComponentActivity() {
                     startCaptureService(resultCode, data)
                 }
                 .onFailure { error ->
-                    val message = error.message ?: "Could not prepare connected accounts"
+                    val message = error.message ?: "Falha ao preparar as contas conectadas"
                     viewModel.preparationFailed(message)
                     Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
                 }
@@ -1063,9 +1064,9 @@ class MainActivity : ComponentActivity() {
                 }
                 delay(SERVICE_START_POLL_MS)
             }
-            viewModel.preparationFailed("Failed to start streaming service")
+            viewModel.preparationFailed("Falha ao iniciar o serviço de transmissão")
             stopService(serviceIntent)
-            Toast.makeText(this@MainActivity, "Failed to start streaming service", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this@MainActivity, "Falha ao iniciar o serviço de transmissão", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1079,7 +1080,7 @@ class MainActivity : ComponentActivity() {
             require(url.startsWith("https://"))
             startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
         }.onFailure {
-            Toast.makeText(this, "Could not open this link", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Falha ao abrir o link", Toast.LENGTH_SHORT).show()
         }
     }
 

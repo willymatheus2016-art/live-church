@@ -5,31 +5,30 @@ tags: [smoke]
 - setOrientation: PORTRAIT
 - launchApp:
     clearState: true
-- tapOn: "Add manual RTMP"
-- assertVisible: "Add Destination"
+- tapOn: "Adicionar RTMP manual"
+- assertVisible: "Adicionar destino"
 - tapOn:
-    text: "Destination Name"
+    text: "Nome do destino"
     point: "90%,50%"
-- eraseText: 50
 - inputText: "Maestro Test"
-- tapOn: "RTMP URL"
+- tapOn: "URL RTMP"
 - inputText: "rtmp://127.0.0.1/live"
 - scrollUntilVisible:
-    element: "Stream Key"
+    element: "Chave de transmissão"
     direction: DOWN
-- tapOn: "Stream Key"
+- tapOn: "Chave de transmissão"
 - inputText: "maestro-test-key"
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: "Submit Destination"
+      text: "Confirmar destino"
     direction: DOWN
 - tapOn:
-    text: "Submit Destination"
-- assertVisible: "Destinations"
+    text: "Confirmar destino"
+- assertVisible: "Destinos"
 - assertVisible: "Maestro Test"
-- tapOn: "Edit"
-- assertVisible: "Edit Destination"
+- tapOn: "Editar"
+- assertVisible: "Editar destino"
 - longPressOn: "Maestro Test"
 - tapOn: "Select all"
 - eraseText: 1
@@ -37,12 +36,12 @@ tags: [smoke]
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: "Submit Destination"
+      text: "Confirmar destino"
     direction: DOWN
 - tapOn:
-    text: "Submit Destination"
+    text: "Confirmar destino"
 - assertVisible: "Maestro Updated"
-- tapOn: "Delete"
-- assertVisible: "Delete Maestro Updated?"
-- tapOn: "Delete"
-- assertVisible: "No destinations yet"
+- tapOn: "Excluir"
+- assertVisible: "Excluir Maestro Updated?"
+- tapOn: "Excluir"
+- assertVisible: "Nenhum destino cadastrado"

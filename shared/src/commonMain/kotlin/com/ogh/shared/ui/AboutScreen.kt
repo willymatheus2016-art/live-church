@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ogh.shared.ui.theme.OghColors
 
 /**
  * About screen.
@@ -81,7 +80,7 @@ fun AboutScreen(
                 Text(
                     text = "Transmissão ao vivo de código aberto",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OghColors.OnSurfaceMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -109,7 +108,7 @@ fun AboutScreen(
             Text(
                 text = "LINKS",
                 style = MaterialTheme.typography.labelSmall,
-                color = OghColors.OnSurfaceMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp,
             )
             Card(
@@ -129,7 +128,7 @@ fun AboutScreen(
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 18.dp),
                         thickness = 0.5.dp,
-                        color = OghColors.Outline,
+                        color = MaterialTheme.colorScheme.outline,
                     )
                     LinkRow(
                         label = "Relatar problema",
@@ -144,7 +143,7 @@ fun AboutScreen(
             Text(
                 text = "PRIVACIDADE",
                 style = MaterialTheme.typography.labelSmall,
-                color = OghColors.OnSurfaceMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp,
             )
             Card(
@@ -156,7 +155,7 @@ fun AboutScreen(
                 Text(
                     text = "O Live Church armazena credenciais neste dispositivo com criptografia Android Keystore. A conexão com o YouTube permite identificar seu canal e gerenciar transmissões. O aplicativo não opera serviços de publicidade, análise ou retransmissão.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = OghColors.OnSurfaceMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(18.dp),
                 )
             }
@@ -165,7 +164,7 @@ fun AboutScreen(
             Text(
                 text = "LICENÇA",
                 style = MaterialTheme.typography.labelSmall,
-                color = OghColors.OnSurfaceMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp,
             )
             Card(
@@ -186,9 +185,9 @@ fun AboutScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Livre para usar, modificar e distribuir. Derivado do projeto Ogh (AOSSIE), sob licença Apache 2.0.",
+                        text = "Uso, modificação e distribuição sob a licença Apache 2.0.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = OghColors.OnSurfaceMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -197,7 +196,7 @@ fun AboutScreen(
             Text(
                 text = "Sem rastreamento, anúncios ou nuvem",
                 style = MaterialTheme.typography.bodySmall,
-                color = OghColors.OnSurfaceMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Spacer(Modifier.height(24.dp))
@@ -214,7 +213,7 @@ private fun InfoRow(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = OghColors.OnSurfaceMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = value,
@@ -243,14 +242,14 @@ private fun LinkRow(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface else OghColors.OnSurfaceMuted,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = OghColors.VioletLight,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
-        OghIconImage(OghIcon.CHEVRON_RIGHT, tint = OghColors.OnSurfaceMuted)
+        OghIconImage(OghIcon.CHEVRON_RIGHT, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

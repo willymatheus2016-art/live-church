@@ -1,5 +1,7 @@
 package org.aossie.ogh
 
+import com.ogh.shared.domain.OutputFormat
+import com.ogh.shared.domain.ImageAdjustments
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -113,6 +115,8 @@ class ScreenCaptureService : Service() {
         log = { message, isError -> if (isError) Log.e(TAG, message) else Log.i(TAG, message) },
     )
 
+    private var outputFormat = OutputFormat.LANDSCAPE
+    private var imageFilter = ImageAdjustmentFilter()
     private var videoConfig = VideoConfig()
     private var audioConfig = AudioConfig()
     private var micEnabled = true
@@ -128,6 +132,7 @@ class ScreenCaptureService : Service() {
 
     private data class PreviewConfiguration(
         val source: VideoSource,
+        val outputFormat: OutputFormat,
         val width: Int,
         val height: Int,
         val fps: Int,
@@ -287,6 +292,7 @@ class ScreenCaptureService : Service() {
             multiStream.stopPreview()
         }
         if (!multiStream.isOnPreview) {
+            if (!multiStream.isStreaming) installImageFilter()
             multiStream.startPreview(surface, width, height)
         } else {
             multiStream.getGlInterface().setPreviewResolution(width, height)
@@ -297,6 +303,7 @@ class ScreenCaptureService : Service() {
 
     private fun VideoSettings.previewConfiguration() = PreviewConfiguration(
         source = source,
+        outputFormat = outputFormat,
         width = resolution.width,
         height = resolution.height,
         fps = fps,
@@ -304,6 +311,8 @@ class ScreenCaptureService : Service() {
     )
 
     private fun applyVideoSettings(videoSettings: VideoSettings) {
+        outputFormat = videoSettings.outputFormat
+        imageFilter.adjustments = videoSettings.image
         videoConfig = VideoConfig(
             width = videoSettings.resolution.width,
             height = videoSettings.resolution.height,
@@ -537,6 +546,16 @@ class ScreenCaptureService : Service() {
         multiStream.changeAudioSource(audioSource)
     }
 
+    @Synchronized
+    fun updateImageAdjustments(image: ImageAdjustments) {
+        imageFilter.adjustments = image
+    }
+
+    // SET works both before the first frame and after GL resources are recreated.
+    private fun installImageFilter() {
+        multiStream.getGlInterface().setFilter(imageFilter)
+    }
+
     /** Replaces live video with a local image while audio and RTMP stay connected. */
     @Synchronized
     fun pauseVideo(): Boolean {
@@ -558,11 +577,11 @@ class ScreenCaptureService : Service() {
             filterApplied = true
             multiStream.requestKeyframe()
             videoPaused = true
-            updateNotification("Video hidden — stream remains live")
+            updateNotification("Vídeo oculto. A transmissão continua no ar.")
             true
         }.getOrElse { error ->
             Log.e(TAG, "Failed to display pause image", error)
-            if (filterApplied) multiStream.getGlInterface().clearFilters()
+            if (filterApplied) installImageFilter()
             false
         }
     }
@@ -572,11 +591,11 @@ class ScreenCaptureService : Service() {
     fun resumeVideo(): Boolean {
         if (!multiStream.isStreaming || !videoPaused) return false
         return runCatching {
-            multiStream.getGlInterface().clearFilters()
+            installImageFilter()
             applyCameraOrientation()
             multiStream.requestKeyframe()
             videoPaused = false
-            updateNotification("Streaming in progress…")
+            updateNotification("Transmissão em andamento")
             true
         }.getOrElse { error ->
             Log.e(TAG, "Failed to restore video source", error)
@@ -596,6 +615,7 @@ class ScreenCaptureService : Service() {
         }
         val startedIndices = mutableListOf<Int>()
         return runCatching {
+            if (!multiStream.isOnPreview) installImageFilter()
             endpoints.forEachIndexed { index, endpoint ->
                 Log.i(TAG, "Starting RTMP destination ${index + 1}/$destinationCount (key redacted)")
                 multiStream.startStream(MultiType.RTMP, index, endpoint)
@@ -673,9 +693,9 @@ class ScreenCaptureService : Service() {
 
             updateNotification(
                 if (videoPaused) {
-                    "Video hidden — stream remains live"
+                    "Vídeo oculto. A transmissão continua no ar."
                 } else {
-                    "Streaming in progress…"
+                    "Transmissão em andamento"
                 },
             )
 
@@ -762,7 +782,7 @@ class ScreenCaptureService : Service() {
                 usesMicrophone = micEnabled,
             )
             updateNotification(
-                if (videoPaused) "Video hidden — source selected" else "Streaming in progress…",
+                if (videoPaused) "Vídeo oculto. Fonte selecionada." else "Transmissão em andamento",
             )
             true
         }.getOrElse { error ->
@@ -831,6 +851,7 @@ class ScreenCaptureService : Service() {
 
     private fun initializeStream(count: Int) {
         preparedPreview = null
+        imageFilter = ImageAdjustmentFilter()
         multiStream = MultiStream(
             baseContext,
             outputs.startGeneration(count),
@@ -858,7 +879,7 @@ class ScreenCaptureService : Service() {
             videoConfig.height,
             videoConfig.bitrate,
             fps = videoConfig.fps,
-            rotation = 0,
+            rotation = outputFormat.rotation,
         )
     
         if (prepared) {
@@ -896,7 +917,8 @@ class ScreenCaptureService : Service() {
     }
 
     private fun encodedVideoDimensions(): Pair<Int, Int> =
-        videoConfig.width to videoConfig.height
+        if (outputFormat == OutputFormat.PORTRAIT) videoConfig.height to videoConfig.width
+        else videoConfig.width to videoConfig.height
 
     // --- Notification ---
 
@@ -904,17 +926,17 @@ class ScreenCaptureService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Ogh Streaming",
+                "Transmissões do Live Church",
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Active streaming notification"
+                description = "Notificações de transmissão em andamento"
             }
             notificationManager?.createNotificationChannel(channel)
         }
     }
 
     private fun buildNotification(text: String) = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Ogh")
+            .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
             .setSmallIcon(R.mipmap.ic_notification)
             .setSilent(true)
@@ -927,7 +949,7 @@ class ScreenCaptureService : Service() {
         usesCamera: Boolean,
         usesMicrophone: Boolean,
     ) {
-        val notification = buildNotification("Preparing stream…")
+        val notification = buildNotification("Preparando transmissão…")
 
         val foregroundServiceType =
             (if (usesMediaProjection) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0) or

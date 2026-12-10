@@ -76,12 +76,12 @@ class OAuthManager(
 
         if (exception != null) {
             Log.w(TAG, "Authorization was not completed for ${provider.displayName}")
-            onError("Authentication was cancelled or denied")
+            onError("Autenticação cancelada ou negada")
             return
         }
 
         if (response == null) {
-            onError("No authorization response received")
+            onError("Nenhuma resposta de autorização recebida")
             return
         }
 
@@ -92,13 +92,13 @@ class OAuthManager(
         ) { tokenResponse, tokenException ->
             if (tokenException != null) {
                 Log.w(TAG, "Token exchange failed for ${provider.displayName}")
-                onError("Secure token exchange failed")
+                onError("Falha ao validar as credenciais")
                 return@performTokenRequest
             }
 
             val accessToken = tokenResponse?.accessToken
             if (accessToken.isNullOrBlank()) {
-                onError("Empty token response")
+                onError("O serviço não retornou as credenciais")
                 return@performTokenRequest
             }
 
@@ -110,7 +110,7 @@ class OAuthManager(
             )
 
             if (!tokenManager.saveAccount(account)) {
-                onError("Secure token storage is unavailable")
+                onError("Armazenamento seguro de acesso indisponível")
                 return@performTokenRequest
             }
             Log.i(TAG, "Token exchange successful for ${provider.displayName}")
@@ -130,17 +130,17 @@ class OAuthManager(
             "Twitch refresh tokens are managed by TwitchDeviceAuthClient"
         }
         val account = tokenManager.getAccount(provider) ?: run {
-            onError("No account found for ${provider.displayName}")
+            onError("Nenhuma conta encontrada para ${provider.displayName}")
             return
         }
 
         val refreshToken = account.refreshToken ?: run {
-            onError("No refresh token available")
+            onError("Reconecte a conta para renovar o acesso")
             return
         }
 
         val clientId = OAuthConfig.getClientId(provider, context) ?: run {
-            onError("No client ID configured")
+            onError("O ID do cliente ainda não foi configurado")
             return
         }
 
@@ -153,7 +153,7 @@ class OAuthManager(
         authService.performTokenRequest(request) { tokenResponse, exception ->
             if (exception != null) {
                 Log.w(TAG, "Token refresh failed for ${provider.displayName}")
-                onError("Authorization expired; reconnect ${provider.displayName}")
+                onError("A autorização expirou. Reconecte ${provider.displayName}")
                 return@performTokenRequest
             }
 
@@ -165,7 +165,7 @@ class OAuthManager(
                 )
                 onSuccess(tokenResponse.accessToken!!)
             } else {
-                onError("Empty token refresh response")
+                onError("O serviço não retornou as credenciais atualizadas")
             }
         }
     }

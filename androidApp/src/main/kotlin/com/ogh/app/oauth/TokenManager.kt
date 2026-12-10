@@ -21,7 +21,7 @@ class TokenManager(context: Context) {
     }
 
     private val storage = runCatching { AndroidKeystoreTokenStorage(context) }
-        .onFailure { Log.e(TAG, "Secure token storage is unavailable", it) }
+        .onFailure { Log.e(TAG, "Armazenamento seguro de acesso indisponível", it) }
         .getOrNull()
 
     private val _accounts = MutableStateFlow<Map<StreamingProvider, ProviderAccount>>(emptyMap())

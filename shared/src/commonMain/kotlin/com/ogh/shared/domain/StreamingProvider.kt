@@ -29,7 +29,7 @@ data class ProviderAccount(
  * Persisted in AppSettings until the user changes it.
  */
 data class StreamMetadata(
-    val title: String = "Ogh Live",
+    val title: String = "Live Church",
     val description: String = "",
     val privacyStatus: PrivacyStatus = PrivacyStatus.PRIVATE,
     val latencyMode: LatencyMode = LatencyMode.NORMAL,
@@ -39,16 +39,16 @@ data class StreamMetadata(
  * Stream privacy status for platforms that support it.
  */
 enum class PrivacyStatus(val displayName: String) {
-    PUBLIC("Public"),
-    UNLISTED("Unlisted"),
-    PRIVATE("Private"),
+    PUBLIC("Público"),
+    UNLISTED("Não listado"),
+    PRIVATE("Privado"),
 }
 
 /**
  * Stream latency mode for platforms that support it (e.g., YouTube).
  */
 enum class LatencyMode(val displayName: String, val apiValue: String) {
-    ULTRA_LOW("Ultra Low", "ultraLow"),
-    LOW("Low", "low"),
+    ULTRA_LOW("Ultrabaixa", "ultraLow"),
+    LOW("Baixa", "low"),
     NORMAL("Normal", "normal"),
 }

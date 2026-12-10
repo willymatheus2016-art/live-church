@@ -1,5 +1,6 @@
 package com.ogh.shared.ui
 
+import com.ogh.shared.domain.OutputFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,6 +139,13 @@ fun SettingsScreen(
             )
 
             SettingsSection(title = "Vídeo") {
+                PresetDropdown(
+                    label = "Formato da transmissão",
+                    selected = videoSettings.outputFormat,
+                    options = OutputFormat.entries,
+                    optionLabel = OutputFormat::label,
+                    onSelected = { onVideoSettingsChanged(videoSettings.copy(outputFormat = it)) },
+                )
                 ResolutionSetting(
                     current = videoSettings.resolution,
                     onChanged = { onVideoSettingsChanged(videoSettings.copy(resolution = it)) },
@@ -166,7 +174,7 @@ fun SettingsScreen(
                         onVideoSettingsChanged(videoSettings.copy(keepScreenAwake = it))
                     },
                 )
-                HorizontalDivider(color = OghColors.Outline)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Imagem de pausa", style = MaterialTheme.typography.bodyMedium)
                     Text(
@@ -176,7 +184,7 @@ fun SettingsScreen(
                             "Imagem personalizada"
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = OghColors.OnSurfaceMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onChoosePauseImage) {
@@ -191,7 +199,7 @@ fun SettingsScreen(
                     Text(
                         text = "Ocultar vídeo mantém o áudio ao vivo.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = OghColors.OnSurfaceMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -250,7 +258,7 @@ private fun StreamDetailsCard(
             Text(
                 text = "Esses detalhes se aplicam às plataformas conectadas, não ao RTMP manual.",
                 style = MaterialTheme.typography.bodySmall,
-                color = OghColors.OnSurfaceMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -274,7 +282,7 @@ private fun ConnectPlatformsCard(
             Text(
                 text = "Conecte o YouTube ou Twitch, ou adicione um destino RTMP manual.",
                 style = MaterialTheme.typography.bodySmall,
-                color = OghColors.OnSurfaceMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -326,7 +334,7 @@ private fun NavigationCard(
             subtitle = "Conectar YouTube ou Twitch",
             onClick = onNavigateAccounts,
         )
-        HorizontalDivider(Modifier.padding(horizontal = 16.dp), 0.5.dp, OghColors.Outline)
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp), 0.5.dp, MaterialTheme.colorScheme.outline)
         SettingsNavigationRow(
             label = "Destinos",
             subtitle = when {
@@ -351,9 +359,9 @@ private fun SettingsNavigationRow(label: String, subtitle: String, onClick: () -
     ) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = OghColors.OnSurfaceMuted)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        OghIconImage(OghIcon.CHEVRON_RIGHT, tint = OghColors.OnSurfaceMuted)
+        OghIconImage(OghIcon.CHEVRON_RIGHT, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -362,7 +370,7 @@ private fun SettingsSection(title: String, content: @Composable ColumnScope.() -
     Text(
         text = title,
         style = MaterialTheme.typography.titleSmall,
-        color = OghColors.OnSurfaceMuted,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp),
     )
     Card(
@@ -436,7 +444,7 @@ private fun <T> PresetDropdown(
                 shape = RoundedCornerShape(16.dp),
             ) {
                 Text(optionLabel(selected), modifier = Modifier.weight(1f))
-                OghIconImage(OghIcon.CHEVRON_DOWN, tint = OghColors.OnSurfaceMuted, size = 18.dp)
+                OghIconImage(OghIcon.CHEVRON_DOWN, tint = MaterialTheme.colorScheme.onSurfaceVariant, size = 18.dp)
             }
             DropdownMenu(
                 expanded = expanded,
@@ -478,14 +486,14 @@ private fun <T> ChoiceChips(
                     onClick = { onSelected(option) },
                     label = { Text(optionLabel(option)) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = OghColors.Violet.copy(alpha = 0.2f),
-                        selectedLabelColor = OghColors.VioletLight,
+                        selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                        selectedLabelColor = MaterialTheme.colorScheme.primary,
                         containerColor = Color.Transparent,
-                        labelColor = OghColors.OnSurfaceMuted,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
                     border = FilterChipDefaults.filterChipBorder(
-                        borderColor = OghColors.Outline,
-                        selectedBorderColor = OghColors.Violet,
+                        borderColor = MaterialTheme.colorScheme.outline,
+                        selectedBorderColor = MaterialTheme.colorScheme.primary,
                         enabled = true,
                         selected = isSelected,
                     ),
@@ -512,16 +520,16 @@ private fun ToggleSetting(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyMedium)
-            Text(description, style = MaterialTheme.typography.bodySmall, color = OghColors.OnSurfaceMuted)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(
             checked = checked,
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = OghColors.Violet,
-                uncheckedThumbColor = OghColors.OnSurfaceMuted,
-                uncheckedTrackColor = OghColors.Outline,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                uncheckedTrackColor = MaterialTheme.colorScheme.outline,
             ),
         )
     }

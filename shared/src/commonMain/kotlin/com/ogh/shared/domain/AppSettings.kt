@@ -32,13 +32,30 @@ data class VideoSettings(
     val lockOrientation: Boolean = true,
     val keepScreenAwake: Boolean = true,
     val pauseImageUri: String? = null,
+    val outputFormat: OutputFormat = OutputFormat.LANDSCAPE,
+    val image: ImageAdjustments = ImageAdjustments(),
+)
+
+enum class OutputFormat(val label: String, val rotation: Int) {
+    LANDSCAPE("Horizontal (16:9)", 0),
+    PORTRAIT("Vertical (9:16)", 90),
+}
+
+/** Percentage offsets from neutral. Sharpness only increases. */
+data class ImageAdjustments(
+    val brightness: Int = 0,
+    val contrast: Int = 0,
+    val saturation: Int = 0,
+    val temperature: Int = 0,
+    val exposure: Int = 0,
+    val sharpness: Int = 0,
 )
 
 /** Video inputs supported without introducing a second encoding pipeline. */
 enum class VideoSource(val displayName: String) {
-    SCREEN("Screen"),
-    BACK_CAMERA("Back camera"),
-    FRONT_CAMERA("Front camera"),
+    SCREEN("Tela"),
+    BACK_CAMERA("Câmera traseira"),
+    FRONT_CAMERA("Câmera frontal"),
     ;
 
     val usesCamera: Boolean

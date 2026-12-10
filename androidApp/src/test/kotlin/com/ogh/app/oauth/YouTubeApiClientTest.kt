@@ -67,7 +67,7 @@ class YouTubeApiClientTest {
             client.getCurrentChannel("private-access-token")
         }
 
-        assertEquals("YouTube request failed (HTTP 403)", error.message)
+        assertEquals("Falha na solicitação ao YouTube (HTTP 403)", error.message)
     }
 
     @Test
@@ -79,8 +79,8 @@ class YouTubeApiClientTest {
         }
 
         assertEquals(
-            "Live streaming isn't enabled on this YouTube channel. Enable it in YouTube Studio; " +
-                "activation can take up to 24 hours.",
+            "Ative as transmissões ao vivo deste canal no YouTube Studio. " +
+                "A ativação pode levar até 24 horas.",
             error.message,
         )
         assertEquals(1, server.requestCount)
@@ -95,7 +95,7 @@ class YouTubeApiClientTest {
         }
 
         assertEquals(
-            "Ogh's daily YouTube API limit has been reached. Try again after it resets at midnight Pacific Time.",
+            "O Live Church atingiu o limite diário do YouTube. Tente após a meia-noite no horário do Pacífico.",
             error.message,
         )
         assertFalse(error.message.orEmpty().contains(PROVIDER_MESSAGE))
@@ -109,7 +109,7 @@ class YouTubeApiClientTest {
             client.getCurrentChannel("private-access-token")
         }
 
-        assertEquals("YouTube request failed (HTTP 400: invalidScheduledStartTime)", error.message)
+        assertEquals("Falha na solicitação ao YouTube (HTTP 400: invalidScheduledStartTime)", error.message)
     }
 
     @Test
@@ -120,7 +120,7 @@ class YouTubeApiClientTest {
             client.getCurrentChannel("private-access-token")
         }
 
-        assertEquals("YouTube request failed (HTTP 403)", error.message)
+        assertEquals("Falha na solicitação ao YouTube (HTTP 403)", error.message)
     }
 
     @Test
@@ -132,7 +132,7 @@ class YouTubeApiClientTest {
         }
 
         assertEquals(
-            "YouTube sign-in has expired or was revoked. Disconnect and reconnect YouTube.",
+            "O acesso ao YouTube expirou ou foi revogado. Desconecte e reconecte a conta.",
             error.message,
         )
     }

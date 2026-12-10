@@ -2,6 +2,8 @@ package org.aossie.ogh.data
 
 import com.ogh.shared.domain.AppSettings
 import com.ogh.shared.domain.AudioSettings
+import com.ogh.shared.domain.ImageAdjustments
+import com.ogh.shared.domain.OutputFormat
 import com.ogh.shared.domain.LatencyMode
 import com.ogh.shared.domain.PrivacyStatus
 import com.ogh.shared.domain.Resolution
@@ -19,6 +21,8 @@ class SettingsJsonCodecTest {
             videoSettings = VideoSettings(
                 source = VideoSource.FRONT_CAMERA,
                 resolution = Resolution.FHD_1080,
+                image = ImageAdjustments(10, -34, 52, -11, 5, 66),
+                outputFormat = OutputFormat.PORTRAIT,
                 fps = 60,
                 bitrate = 6_000_000,
                 lockOrientation = false,
@@ -41,6 +45,15 @@ class SettingsJsonCodecTest {
         )
 
         assertEquals(settings, SettingsJsonCodec.decode(SettingsJsonCodec.encode(settings)))
+    }
+
+    @Test
+    fun legacySettingsKeepLandscapeAndNeutralImage() {
+        val restored = SettingsJsonCodec.decode("""{"video":{"fps":60},"metadata":{"title":"Ogh Live"}}""")
+        assertEquals(60, restored.videoSettings.fps)
+        assertEquals(OutputFormat.LANDSCAPE, restored.videoSettings.outputFormat)
+        assertEquals(ImageAdjustments(), restored.videoSettings.image)
+        assertEquals("Live Church", restored.streamMetadata.title)
     }
 
     @Test

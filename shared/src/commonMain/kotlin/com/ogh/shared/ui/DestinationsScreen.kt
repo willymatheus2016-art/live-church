@@ -73,7 +73,7 @@ fun DestinationsScreen(
                 Text(
                     text = "+ Adicionar",
                     style = MaterialTheme.typography.labelLarge,
-                    color = OghColors.Violet,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(16.dp))
@@ -96,13 +96,13 @@ fun DestinationsScreen(
                     Text(
                         text = "Nenhum destino cadastrado",
                         style = MaterialTheme.typography.titleMedium,
-                        color = OghColors.OnSurfaceMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = "Toque em + Adicionar para configurar seu primeiro destino RTMP",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = OghColors.OnSurfaceMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -143,7 +143,7 @@ fun DestinationsScreen(
                     Text("Cancelar")
                 }
             },
-            containerColor = OghColors.SurfaceContainerHigh,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         )
     }
 }
@@ -155,7 +155,7 @@ private fun DestinationCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val dotColor = colorFromHex(destination.colorHex, OghColors.Violet)
+    val dotColor = colorFromHex(destination.colorHex, MaterialTheme.colorScheme.primary)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -182,7 +182,7 @@ private fun DestinationCard(
                         modifier = Modifier
                             .size(10.dp)
                             .background(
-                                if (destination.enabled) dotColor else OghColors.OnSurfaceMuted,
+                                if (destination.enabled) dotColor else MaterialTheme.colorScheme.onSurfaceVariant,
                                 CircleShape,
                             ),
                     )
@@ -200,7 +200,7 @@ private fun DestinationCard(
                     Text(
                         text = destination.rtmpUrl,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OghColors.OnSurfaceMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -209,10 +209,10 @@ private fun DestinationCard(
                     checked = destination.enabled,
                     onCheckedChange = { onToggle() },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = OghColors.Violet,
-                        uncheckedThumbColor = OghColors.OnSurfaceMuted,
-                        uncheckedTrackColor = OghColors.Outline,
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.outline,
                     ),
                 )
             }
@@ -226,7 +226,7 @@ private fun DestinationCard(
                     Text(
                         text = "Editar",
                         style = MaterialTheme.typography.labelLarge,
-                        color = OghColors.VioletLight,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
                             .clickable { onEdit() }

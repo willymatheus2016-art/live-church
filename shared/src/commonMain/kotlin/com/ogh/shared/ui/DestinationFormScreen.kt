@@ -46,14 +46,7 @@ fun DestinationFormScreen(
 ) {
     val isEditing = existing != null
 
-    // Generate a random name for new destinations
-    val defaultName = remember(existing?.id) {
-        val adjectives = listOf("Red", "Blue", "Fast", "Chill", "Live", "Night", "Epic", "Pixel")
-        val nouns = listOf("Transmissão", "Cast", "Wave", "Beam", "Flow", "Pulse", "Feed", "Link")
-        "${adjectives.random()} ${nouns.random()}"
-    }
-
-    var name by remember(existing?.id) { mutableStateOf(existing?.name ?: defaultName) }
+    var name by remember(existing?.id) { mutableStateOf(existing?.name.orEmpty()) }
     var url by remember(existing?.id) { mutableStateOf(existing?.rtmpUrl.orEmpty()) }
     var key by remember(existing?.id) { mutableStateOf(existing?.streamKey ?: "") }
     var colorHex by remember(existing?.id) {
@@ -113,7 +106,7 @@ fun DestinationFormScreen(
             Text(
                 text = "CONEXÃO",
                 style = MaterialTheme.typography.labelSmall,
-                color = OghColors.OnSurfaceMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp,
             )
 
@@ -166,14 +159,14 @@ fun DestinationFormScreen(
             Text(
                 text = "COR",
                 style = MaterialTheme.typography.labelSmall,
-                color = OghColors.OnSurfaceMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp,
             )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 colorOptions.forEach { hex ->
-                    val color = colorFromHex(hex, OghColors.Violet)
+                    val color = colorFromHex(hex, MaterialTheme.colorScheme.primary)
                     val isSelected = hex == colorHex
 
                     Surface(
@@ -220,15 +213,15 @@ fun DestinationFormScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .semantics { contentDescription = "Adicionar destino" },
+                    .semantics { contentDescription = "Confirmar destino" },
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = OghColors.Violet),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 contentPadding = PaddingValues(vertical = 16.dp),
             ) {
                 Text(
                     text = if (isEditing) "Salvar alterações" else "Adicionar destino",
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
 
@@ -239,9 +232,9 @@ fun DestinationFormScreen(
 
 @Composable
 private fun formFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = OghColors.Violet,
-    unfocusedBorderColor = OghColors.Outline,
-    focusedLabelColor = OghColors.VioletLight,
-    unfocusedLabelColor = OghColors.OnSurfaceMuted,
-    cursorColor = OghColors.Violet,
+    focusedBorderColor = MaterialTheme.colorScheme.primary,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+    focusedLabelColor = MaterialTheme.colorScheme.primary,
+    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    cursorColor = MaterialTheme.colorScheme.primary,
 )

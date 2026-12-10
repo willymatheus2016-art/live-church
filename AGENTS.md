@@ -105,8 +105,7 @@ a matching review of `PRIVACY.md`.
 
 ## UI and product consistency
 
-Ogh uses a dark, flat, high-contrast interface with compact spacing, simple
-rounded surfaces, and a pink-to-purple accent. Preserve Android interaction
+Live Church uses monochrome light and dark Material 3 themes. Preserve Android interaction
 conventions, system insets, readable contrast, semantic labels, and touch
 targets of at least 48dp. Style must never obscure state, errors, permissions,
 or the primary live controls.
@@ -115,8 +114,7 @@ Camera preview and encoded output preserve aspect ratio. A service-owned
 physical-orientation tracker keeps camera frames upright independently of
 Android auto-rotate and the persisted activity-orientation lock, including
 after preview reattachment. Derive preview viewport orientation from its actual
-surface dimensions, not the sensor or encoded canvas. Always prepare the encoded camera canvas using rotation 0 and the configured
-landscape dimensions. Do not derive encoder dimensions from physical or UI
+surface dimensions, not the sensor or encoded canvas. Pass landscape source dimensions and the user-selected output rotation (0 or 90) to the encoder. Do not derive encoder dimensions from physical or UI
 orientation. Apply physical orientation to the camera texture, preserve the
 preview counter-rotation, derive stream portrait state from physical
 orientation, and derive preview portrait state from its actual surface.
@@ -133,8 +131,8 @@ remain functional during visual refactors.
 Preview contains source, pre-live audio, and live controls; Settings owns every
 other configuration surface. Hide the Settings hierarchy while a session is
 preparing, streaming, or paused. Accounts, destinations, metadata, encoder,
-audio, and pause-image values remain immutable. Live full-frame source changes
-and permission-gated live audio updates are the only exceptions and must use the serialized service/ViewModel path.
+audio, and pause-image values remain immutable. Live image adjustments, full-frame source changes
+and permission-gated live audio updates are the exceptions and must use the serialized service/ViewModel path.
 
 ## Testing and completion
 

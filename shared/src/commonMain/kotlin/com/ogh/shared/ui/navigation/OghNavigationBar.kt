@@ -2,6 +2,7 @@ package com.ogh.shared.ui.navigation
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -20,7 +21,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.ogh.shared.ui.theme.OghColors
 
 /**
  * Primary navigation tabs for the Ogh application.
@@ -50,8 +50,8 @@ fun OghNavigationBar(
 
     NavigationBar(
         modifier = modifier,
-        containerColor = OghColors.SurfaceDark,
-        contentColor = OghColors.OnSurface,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp,
     ) {
         NavTab.entries.forEach { tab ->
@@ -67,17 +67,17 @@ fun OghNavigationBar(
                     NavTabIcon(
                         tab = tab,
                         isSelected = isSelected,
-                        color = if (isSelected) Color.White else OghColors.OnSurfaceMuted,
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Color.White,
-                    selectedTextColor = OghColors.VioletLight,
-                    indicatorColor = OghColors.VioletDark,
-                    unselectedIconColor = OghColors.OnSurfaceMuted,
-                    unselectedTextColor = OghColors.OnSurfaceMuted,
-                    disabledIconColor = OghColors.OnSurfaceMuted.copy(alpha = 0.38f),
-                    disabledTextColor = OghColors.OnSurfaceMuted.copy(alpha = 0.38f),
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                    disabledTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
                 ),
             )
         }

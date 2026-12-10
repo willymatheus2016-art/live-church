@@ -5,47 +5,54 @@ tags: [smoke]
 - setOrientation: PORTRAIT
 - launchApp:
     clearState: true
-- assertVisible: "Set up Ogh"
-- assertVisible: "Connect a platform"
-- assertVisible: "Connect YouTube"
-- assertVisible: "Connect Twitch"
-- tapOn: "Add manual RTMP"
-- assertVisible: "Add Destination"
+- assertVisible: "Configurar Live Church"
+- assertVisible: "Conectar uma plataforma"
+- assertVisible: "Conectar YouTube"
+- assertVisible: "Conectar Twitch"
+- tapOn: "Adicionar RTMP manual"
+- assertVisible: "Adicionar destino"
 - tapOn:
-    text: "Destination Name"
+    text: "Nome do destino"
     point: "90%,50%"
-- eraseText: 50
 - inputText: "Navigation Test"
-- tapOn: "RTMP URL"
+- tapOn: "URL RTMP"
 - inputText: "rtmp://127.0.0.1/live"
 - scrollUntilVisible:
-    element: "Stream Key"
+    element: "Chave de transmissão"
     direction: DOWN
-- tapOn: "Stream Key"
+- tapOn: "Chave de transmissão"
 - inputText: "navigation-test-key"
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: "Submit Destination"
+      text: "Confirmar destino"
     direction: DOWN
-- tapOn: "Submit Destination"
-- assertVisible: "Destinations"
+- tapOn: "Confirmar destino"
+- assertVisible: "Destinos"
 - tapOn: "←"
-- assertVisible: "Settings"
-- assertVisible: "Stream details"
-- assertVisible: "Title"
-- longPressOn: "Ogh Live"
+- assertVisible: "Configurações"
+- assertVisible: "Detalhes da transmissão"
+- assertVisible: "Título"
+- longPressOn: "Live Church"
 - tapOn: "Select all"
 - eraseText: 1
 - inputText: "Persisted stream title"
 - hideKeyboard
-- tapOn: "Description"
+- tapOn: "Descrição"
 - inputText: "Persisted description"
 - hideKeyboard
-- tapOn: "Unlisted"
-- tapOn: "Low"
+- tapOn: "Não listado"
+- tapOn: "Baixa"
 - scrollUntilVisible:
-    element: "Resolution"
+    element: "Resolução"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Formato da transmissão"
+    direction: UP
+- tapOn: "Horizontal (16:9)"
+- tapOn: "Vertical (9:16)"
+- scrollUntilVisible:
+    element: "720p"
     direction: DOWN
 - tapOn: "720p"
 - tapOn: "540p"
@@ -60,46 +67,50 @@ tags: [smoke]
 - tapOn: "2.5 Mbps"
 - tapOn: "4.5 Mbps"
 - scrollUntilVisible:
-    element: "Ogh logo (default)"
+    element: "Logo Live Church (padrão)"
     direction: DOWN
-- assertVisible: "Ogh logo (default)"
+- assertVisible: "Logo Live Church (padrão)"
 - scrollUntilVisible:
-    element: "About"
+    element: "Sobre"
     direction: UP
-- tapOn: "About"
-- assertVisible: "About"
+- tapOn: "Sobre"
+- assertVisible: "Sobre"
 - tapOn: "←"
-- assertVisible: "Settings"
-- tapOn: "Stream"
-- assertVisible: "Screen"
-- assertVisible: "Camera"
-- assertVisible: "Mic"
-- assertVisible: "System Audio"
-- assertVisible: "Go Live"
-- assertVisible: "Settings"
-- tapOn: "Mic"
-- tapOn: "Mic"
-- tapOn: "Camera"
+- assertVisible: "Configurações"
+- tapOn: "Transmissão"
+- assertVisible: "Tela"
+- assertVisible: "Câmera"
+- assertVisible: "Microfone"
+- assertVisible: "Áudio do sistema"
+- assertVisible: "Iniciar live"
+- assertVisible: "Configurações"
+- tapOn: "Imagem"
+- tapOn: "Exposição"
+- assertVisible: "0%"
+- tapOn: "Fechar"
+- tapOn: "Microfone"
+- tapOn: "Microfone"
+- tapOn: "Câmera"
 - runFlow:
     when:
       visible: "While using the app"
     commands:
       - tapOn: "While using the app"
-- assertVisible: "Camera preview"
-- tapOn: "Screen"
+- assertVisible: "Prévia da câmera"
+- tapOn: "Tela"
 - pressKey: Home
 - killApp
 - launchApp:
     stopApp: false
-- assertVisible: "Go Live"
-- tapOn: "Settings"
+- assertVisible: "Iniciar live"
+- tapOn: "Configurações"
 - scrollUntilVisible:
     element: "Persisted stream title"
     direction: UP
 - assertVisible: "Persisted stream title"
 - assertVisible: "Persisted description"
-- assertVisible: "Unlisted"
-- assertVisible: "Low"
+- assertVisible: "Não listado"
+- assertVisible: "Baixa"
 - scrollUntilVisible:
     element: "540p"
     direction: DOWN
@@ -113,16 +124,16 @@ tags: [smoke]
     direction: DOWN
 - assertVisible: "4.5 Mbps"
 - scrollUntilVisible:
-    element: "Lock Orientation"
+    element: "Bloquear orientação"
     direction: DOWN
 - tapOn:
-    text: "Lock Orientation"
+    text: "Bloquear orientação"
     point: "90%,50%"
-- tapOn: "Stream"
+- tapOn: "Transmissão"
 - setOrientation: LANDSCAPE_LEFT
-- assertVisible: "Screen"
-- assertVisible: "Camera"
-- assertVisible: "Mic"
-- assertVisible: "System Audio"
-- assertVisible: "Go Live"
+- assertVisible: "Tela"
+- assertVisible: "Câmera"
+- assertVisible: "Microfone"
+- assertVisible: "Áudio do sistema"
+- assertVisible: "Iniciar live"
 - setOrientation: PORTRAIT

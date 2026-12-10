@@ -1,4 +1,8 @@
-# Ogh
+# Live Church
+
+Em **Configurações > Vídeo > Formato da transmissão**, escolha horizontal (16:9) ou vertical (9:16) antes de iniciar a live. O bloqueio de orientação da interface continua independente.
+
+Na tela **Transmissão**, toque em **Imagem**, escolha um ajuste e mova o controle enquanto acompanha a prévia. Brilho, contraste, saturação, temperatura, exposição e nitidez afetam o vídeo enviado a todos os destinos. **Restaurar ajustes** volta à imagem original. Durante a pausa, a imagem de espera permanece sem filtros.
 
 Ogh is a local-first Android broadcasting app. It captures a screen or camera,
 combines the selected audio, encodes once, and publishes to one or more enabled
