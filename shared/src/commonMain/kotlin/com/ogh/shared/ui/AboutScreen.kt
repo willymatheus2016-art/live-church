@@ -49,13 +49,13 @@ fun AboutScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable { onBack() }
                         .wrapContentSize(Alignment.Center),
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    text = "About",
+                    text = "Sobre",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -73,13 +73,13 @@ fun AboutScreen(
             // App name
             Column {
                 Text(
-                    text = "Ogh",
+                    text = "Live Church",
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Open-source mobile live streaming",
+                    text = "Transmissão ao vivo de código aberto",
                     style = MaterialTheme.typography.bodyLarge,
                     color = OghColors.OnSurfaceMuted,
                 )
@@ -87,7 +87,7 @@ fun AboutScreen(
 
             // Version info
             Card(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 ),
@@ -98,10 +98,10 @@ fun AboutScreen(
                         .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    InfoRow("Version", state.versionName)
-                    InfoRow("Build", state.buildType)
-                    InfoRow("Platform", state.platform)
-                    InfoRow("Minimum", state.minimumPlatform)
+                    InfoRow("Versão", state.versionName)
+                    InfoRow("Compilação", state.buildType)
+                    InfoRow("Plataforma", state.platform)
+                    InfoRow("Versão mínima", state.minimumPlatform)
                 }
             }
 
@@ -113,15 +113,15 @@ fun AboutScreen(
                 letterSpacing = 1.sp,
             )
             Card(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 ),
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     LinkRow(
-                        label = "Source Code",
-                        subtitle = state.repositoryUrl.removePrefix("https://").ifBlank { "Unavailable" },
+                        label = "Código-fonte",
+                        subtitle = state.repositoryUrl.removePrefix("https://").ifBlank { "Indisponível" },
                         enabled = state.repositoryUrl.isNotBlank(),
                     ) {
                         onOpenUrl(state.repositoryUrl)
@@ -132,7 +132,7 @@ fun AboutScreen(
                         color = OghColors.Outline,
                     )
                     LinkRow(
-                        label = "Report Issue",
+                        label = "Relatar problema",
                         subtitle = "GitHub Issues",
                         enabled = state.repositoryUrl.isNotBlank(),
                     ) {
@@ -142,19 +142,19 @@ fun AboutScreen(
             }
 
             Text(
-                text = "PRIVACY",
+                text = "PRIVACIDADE",
                 style = MaterialTheme.typography.labelSmall,
                 color = OghColors.OnSurfaceMuted,
                 letterSpacing = 1.sp,
             )
             Card(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 ),
             ) {
                 Text(
-                    text = "Ogh stores streaming credentials only on this device using Android Keystore encryption. Connecting YouTube grants Ogh permission to identify your channel and manage broadcasts you create. Ogh does not operate an analytics, advertising, account, or media-relay service.",
+                    text = "O Live Church armazena credenciais neste dispositivo com criptografia Android Keystore. A conexão com o YouTube permite identificar seu canal e gerenciar transmissões. O aplicativo não opera serviços de publicidade, análise ou retransmissão.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = OghColors.OnSurfaceMuted,
                     modifier = Modifier.padding(18.dp),
@@ -163,13 +163,13 @@ fun AboutScreen(
 
             // License
             Text(
-                text = "LICENSE",
+                text = "LICENÇA",
                 style = MaterialTheme.typography.labelSmall,
                 color = OghColors.OnSurfaceMuted,
                 letterSpacing = 1.sp,
             )
             Card(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 ),
@@ -186,7 +186,7 @@ fun AboutScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Free to use, modify, and distribute.",
+                        text = "Livre para usar, modificar e distribuir. Derivado do projeto Ogh (AOSSIE), sob licença Apache 2.0.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = OghColors.OnSurfaceMuted,
                     )
@@ -195,7 +195,7 @@ fun AboutScreen(
 
             // Philosophy
             Text(
-                text = "No analytics · No telemetry · No ads · No cloud",
+                text = "Sem rastreamento, anúncios ou nuvem",
                 style = MaterialTheme.typography.bodySmall,
                 color = OghColors.OnSurfaceMuted,
             )
