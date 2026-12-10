@@ -174,7 +174,7 @@ fun PreviewScreen(
                     if (state.streamState != StreamState.IDLE) {
                         SessionStatus(
                             statusMessage = if (state.isSourceSwitching) {
-                                "Switching source…"
+                                "Trocando fonte…"
                             } else {
                                 state.statusMessage
                             },
@@ -186,7 +186,7 @@ fun PreviewScreen(
 
                 if (!isStreaming && !isPaused && !isPreparing) {
                     Text(
-                        text = if (isCamera) "Camera preview" else "Screen capture",
+                        text = if (isCamera) "Prévia da câmera" else "Captura de tela",
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White,
                         modifier = Modifier
@@ -239,7 +239,7 @@ private fun PreviewControls(
             onSelectCamera = onSelectCamera,
         )
         SelectionButton(
-            label = "Mic",
+            label = "Microfone",
             icon = OghIcon.MICROPHONE,
             selected = audioSettings.enableMicrophone,
             enabled = !isPreparing,
@@ -247,7 +247,7 @@ private fun PreviewControls(
             modifier = Modifier.weight(0.7f),
         )
         SelectionButton(
-            label = "System Audio",
+            label = "Áudio do sistema",
             icon = OghIcon.SPEAKER,
             selected = audioSettings.enableSystemAudio,
             enabled = !isPreparing,
@@ -329,13 +329,13 @@ private fun DestinationStrip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "No destination enabled",
+                text = "Nenhum destino ativo",
                 style = MaterialTheme.typography.bodySmall,
                 color = OghColors.Warning,
                 modifier = Modifier.weight(1f),
             )
             if (onOpenDestinations != null) {
-                TextButton(onClick = onOpenDestinations) { Text("Set up") }
+                TextButton(onClick = onOpenDestinations) { Text("Configurar") }
             }
         }
         return
@@ -348,7 +348,7 @@ private fun DestinationStrip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Sending to",
+            text = "Transmitindo para",
             style = MaterialTheme.typography.labelMedium,
             color = OghColors.OnSurfaceMuted,
         )
@@ -393,7 +393,7 @@ private fun RowScope.SourceControls(
 ) {
     val canFlip = selectedSource.usesCamera && cameraCount > 1
     SelectionButton(
-        label = "Screen",
+        label = "Tela",
         icon = OghIcon.SCREEN,
         selected = selectedSource == VideoSource.SCREEN,
         enabled = enabled,
@@ -401,7 +401,7 @@ private fun RowScope.SourceControls(
         modifier = Modifier.weight(1f),
     )
     SelectionButton(
-        label = if (canFlip) "Flip Camera" else "Camera",
+        label = if (canFlip) "Alternar câmera" else "Câmera",
         icon = if (canFlip) OghIcon.FLIP_CAMERA else OghIcon.CAMERA,
         selected = selectedSource.usesCamera,
         enabled = enabled && cameraCount > 0,
@@ -435,7 +435,7 @@ private fun RowScope.ActionButtons(
                 tint = LocalContentColor.current,
             )
             Spacer(Modifier.size(OghSpacing.Small))
-            Text(if (isPaused) "Show Video" else "Hide Video", maxLines = 1)
+            Text(if (isPaused) "Mostrar vídeo" else "Ocultar vídeo", maxLines = 1)
         }
         Button(
             onClick = onRequestStop,
@@ -448,7 +448,7 @@ private fun RowScope.ActionButtons(
         ) {
             OghIconImage(icon = OghIcon.STOP, tint = Color.White, size = 18.dp)
             Spacer(Modifier.size(OghSpacing.Small))
-            Text("Stop", maxLines = 1)
+            Text("Parar", maxLines = 1)
         }
     } else {
         GoLiveButton(
@@ -469,13 +469,13 @@ private fun StopConfirmation(
     val haptics = LocalHapticFeedback.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("End broadcast?") },
+        title = { Text("Encerrar transmissão?") },
         text = {
             Text(
                 if (destinationCount == 1) {
-                    "Publishing stops on your destination."
+                    "A transmissão será encerrada no destino."
                 } else {
-                    "Publishing stops on all $destinationCount destinations."
+                    "A transmissão será encerrada nos $destinationCount destinos."
                 },
             )
         },
@@ -484,11 +484,11 @@ private fun StopConfirmation(
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 onConfirm()
             }) {
-                Text("End Stream", color = OghColors.Error)
+                Text("Encerrar live", color = OghColors.Error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Keep Streaming") }
+            TextButton(onClick = onDismiss) { Text("Continuar live") }
         },
         containerColor = OghColors.SurfaceContainerHigh,
     )
@@ -565,9 +565,9 @@ private fun LiveBadge(streamState: StreamState, modifier: Modifier = Modifier) {
         Spacer(Modifier.size(7.dp))
         Text(
             text = when {
-                isPreparing -> "PREPARING"
-                isPaused -> "VIDEO HIDDEN"
-                else -> "LIVE"
+                isPreparing -> "PREPARANDO"
+                isPaused -> "VÍDEO OCULTO"
+                else -> "AO VIVO"
             },
             style = MaterialTheme.typography.labelSmall,
             color = color,
@@ -599,8 +599,8 @@ private fun SessionStatus(
                 color = Color.White,
                 modifier = Modifier.weight(1f),
             )
-            if (elapsedTime != null) StatItem("Time", elapsedTime)
-            if (bitrate != null) StatItem("Bitrate", bitrate)
+            if (elapsedTime != null) StatItem("Tempo", elapsedTime)
+            if (bitrate != null) StatItem("Taxa de bits", bitrate)
         }
     }
 }
@@ -663,7 +663,7 @@ private fun GoLiveButton(
         }
         Spacer(Modifier.size(OghSpacing.Small))
         Text(
-            text = if (isPreparing) "Preparing…" else "Go Live",
+            text = if (isPreparing) "Preparando…" else "Iniciar live",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
         )
@@ -673,7 +673,7 @@ private fun GoLiveButton(
 /** Platform-neutral single-stroke Ogh mark used by every Compose target. */
 @Composable
 fun OghMark(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.semantics { contentDescription = "Ogh" }) {
+    Canvas(modifier = modifier.semantics { contentDescription = "Live Church" }) {
         val scaleX = size.width / 54f
         val scaleY = size.height / 60f
         val path = Path().apply {
