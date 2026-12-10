@@ -99,7 +99,7 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = if (hasDestinations) "Settings" else "Set up Ogh",
+                    text = if (hasDestinations) "Configurações" else "Configurar Live Church",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -137,7 +137,7 @@ fun SettingsScreen(
                 },
             )
 
-            SettingsSection(title = "Video") {
+            SettingsSection(title = "Vídeo") {
                 ResolutionSetting(
                     current = videoSettings.resolution,
                     onChanged = { onVideoSettingsChanged(videoSettings.copy(resolution = it)) },
@@ -151,16 +151,16 @@ fun SettingsScreen(
                     onChanged = { onVideoSettingsChanged(videoSettings.copy(bitrate = it)) },
                 )
                 ToggleSetting(
-                    label = "Lock Orientation",
-                    description = "Keep the app in portrait",
+                    label = "Bloquear orientação",
+                    description = "Manter a interface na vertical",
                     checked = videoSettings.lockOrientation,
                     onChanged = {
                         onVideoSettingsChanged(videoSettings.copy(lockOrientation = it))
                     },
                 )
                 ToggleSetting(
-                    label = "Keep Screen Awake",
-                    description = "Prevent the display from sleeping during a stream",
+                    label = "Manter tela ligada",
+                    description = "Impedir que a tela apague durante a transmissão",
                     checked = videoSettings.keepScreenAwake,
                     onChanged = {
                         onVideoSettingsChanged(videoSettings.copy(keepScreenAwake = it))
@@ -168,28 +168,28 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(color = OghColors.Outline)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Pause image", style = MaterialTheme.typography.bodyMedium)
+                    Text("Imagem de pausa", style = MaterialTheme.typography.bodyMedium)
                     Text(
                         text = if (videoSettings.pauseImageUri == null) {
-                            "Ogh logo (default)"
+                            "Logo Live Church (padrão)"
                         } else {
-                            "Custom local image"
+                            "Imagem personalizada"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = OghColors.OnSurfaceMuted,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onChoosePauseImage) {
-                            Text("Choose Image")
+                            Text("Escolher imagem")
                         }
                         if (videoSettings.pauseImageUri != null) {
                             TextButton(onClick = onUseDefaultPauseImage) {
-                                Text("Use Logo")
+                                Text("Usar logo")
                             }
                         }
                     }
                     Text(
-                        text = "Hide Video replaces only the picture; audio remains live.",
+                        text = "Ocultar vídeo mantém o áudio ao vivo.",
                         style = MaterialTheme.typography.bodySmall,
                         color = OghColors.OnSurfaceMuted,
                     )
@@ -208,47 +208,47 @@ private fun StreamDetailsCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Stream details", style = MaterialTheme.typography.titleMedium)
+            Text("Detalhes da transmissão", style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 value = metadata.title,
                 onValueChange = { onMetadataChanged(metadata.copy(title = it)) },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Title") },
+                label = { Text("Título") },
                 singleLine = true,
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
             )
             OutlinedTextField(
                 value = metadata.description,
                 onValueChange = { onMetadataChanged(metadata.copy(description = it)) },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Description") },
+                label = { Text("Descrição") },
                 minLines = 1,
                 maxLines = 3,
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
             )
             ChoiceChips(
-                label = "Privacy",
+                label = "Privacidade",
                 selected = metadata.privacyStatus,
                 options = PrivacyStatus.entries,
                 optionLabel = PrivacyStatus::displayName,
                 onSelected = { onMetadataChanged(metadata.copy(privacyStatus = it)) },
             )
             ChoiceChips(
-                label = "Latency",
+                label = "Latência",
                 selected = metadata.latencyMode,
                 options = LatencyMode.entries,
                 optionLabel = LatencyMode::displayName,
                 onSelected = { onMetadataChanged(metadata.copy(latencyMode = it)) },
             )
             Text(
-                text = "These details apply to connected platforms; manual RTMP servers ignore them.",
+                text = "Esses detalhes se aplicam às plataformas conectadas, não ao RTMP manual.",
                 style = MaterialTheme.typography.bodySmall,
                 color = OghColors.OnSurfaceMuted,
             )
@@ -263,16 +263,16 @@ private fun ConnectPlatformsCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Connect a platform", style = MaterialTheme.typography.titleMedium)
+            Text("Conectar uma plataforma", style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "Connect YouTube or Twitch, or add a manual RTMP destination to begin.",
+                text = "Conecte o YouTube ou Twitch, ou adicione um destino RTMP manual.",
                 style = MaterialTheme.typography.bodySmall,
                 color = OghColors.OnSurfaceMuted,
             )
@@ -287,9 +287,9 @@ private fun ConnectPlatformsCard(
                             .weight(1f)
                             .heightIn(min = 56.dp)
                             .semantics {
-                                contentDescription = "Connect ${provider.displayName}"
+                                contentDescription = "Conectar ${provider.displayName}"
                             },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = OghColors.SurfaceContainerHighest,
                         ),
@@ -301,9 +301,9 @@ private fun ConnectPlatformsCard(
             OutlinedButton(
                 onClick = onAddDestination,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
             ) {
-                Text("Add manual RTMP")
+                Text("Adicionar RTMP manual")
             }
         }
     }
@@ -318,21 +318,21 @@ private fun NavigationCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         SettingsNavigationRow(
-            label = "Platforms",
-            subtitle = "Connect YouTube or Twitch",
+            label = "Plataformas",
+            subtitle = "Conectar YouTube ou Twitch",
             onClick = onNavigateAccounts,
         )
         HorizontalDivider(Modifier.padding(horizontal = 16.dp), 0.5.dp, OghColors.Outline)
         SettingsNavigationRow(
-            label = "Destinations",
+            label = "Destinos",
             subtitle = when {
-                destinationCount == 0 -> "Add a streaming destination"
-                enabledDestinationCount == 1 -> "1 enabled of $destinationCount"
-                else -> "$enabledDestinationCount enabled of $destinationCount"
+                destinationCount == 0 -> "Adicionar destino de transmissão"
+                enabledDestinationCount == 1 -> "1 ativo de $destinationCount"
+                else -> "$enabledDestinationCount ativos de $destinationCount"
             },
             onClick = onNavigateDestinations,
         )
@@ -367,7 +367,7 @@ private fun SettingsSection(title: String, content: @Composable ColumnScope.() -
     )
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(
@@ -381,7 +381,7 @@ private fun SettingsSection(title: String, content: @Composable ColumnScope.() -
 @Composable
 private fun ResolutionSetting(current: Resolution, onChanged: (Resolution) -> Unit) {
     PresetDropdown(
-        label = "Resolution",
+        label = "Resolução",
         selected = current,
         options = Resolution.entries,
         optionLabel = Resolution::label,
@@ -392,7 +392,7 @@ private fun ResolutionSetting(current: Resolution, onChanged: (Resolution) -> Un
 @Composable
 private fun FpsSetting(current: Int, onChanged: (Int) -> Unit) {
     PresetDropdown(
-        label = "Frame Rate",
+        label = "Taxa de quadros",
         selected = current,
         options = supportedFrameRates,
         optionLabel = { "$it fps" },
@@ -403,7 +403,7 @@ private fun FpsSetting(current: Int, onChanged: (Int) -> Unit) {
 @Composable
 private fun BitrateSetting(current: Int, onChanged: (Int) -> Unit) {
     PresetDropdown(
-        label = "Video Bitrate",
+        label = "Taxa de bits do vídeo",
         selected = current,
         options = supportedVideoBitrates,
         optionLabel = ::formatVideoBitrate,
@@ -433,7 +433,7 @@ private fun <T> PresetDropdown(
             OutlinedButton(
                 onClick = { expanded = true },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
             ) {
                 Text(optionLabel(selected), modifier = Modifier.weight(1f))
                 OghIconImage(OghIcon.CHEVRON_DOWN, tint = OghColors.OnSurfaceMuted, size = 18.dp)
