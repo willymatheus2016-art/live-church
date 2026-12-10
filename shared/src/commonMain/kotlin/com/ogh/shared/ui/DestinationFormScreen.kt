@@ -49,7 +49,7 @@ fun DestinationFormScreen(
     // Generate a random name for new destinations
     val defaultName = remember(existing?.id) {
         val adjectives = listOf("Red", "Blue", "Fast", "Chill", "Live", "Night", "Epic", "Pixel")
-        val nouns = listOf("Stream", "Cast", "Wave", "Beam", "Flow", "Pulse", "Feed", "Link")
+        val nouns = listOf("Transmissão", "Cast", "Wave", "Beam", "Flow", "Pulse", "Feed", "Link")
         "${adjectives.random()} ${nouns.random()}"
     }
 
@@ -86,13 +86,13 @@ fun DestinationFormScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable { onBack() }
                         .wrapContentSize(Alignment.Center),
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    text = if (isEditing) "Edit Destination" else "Add Destination",
+                    text = if (isEditing) "Editar destino" else "Adicionar destino",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -111,7 +111,7 @@ fun DestinationFormScreen(
 
             // Connection section
             Text(
-                text = "CONNECTION",
+                text = "CONEXÃO",
                 style = MaterialTheme.typography.labelSmall,
                 color = OghColors.OnSurfaceMuted,
                 letterSpacing = 1.sp,
@@ -120,19 +120,19 @@ fun DestinationFormScreen(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it; errorMessage = null },
-                label = { Text("Destination Name") },
-                placeholder = { Text("e.g. YouTube, Twitch, Kick") },
+                label = { Text("Nome do destino") },
+                placeholder = { Text("Ex.: YouTube, Facebook, Twitch") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = formFieldColors(),
             )
 
             OutlinedTextField(
                 value = url,
                 onValueChange = { url = it; errorMessage = null },
-                label = { Text("RTMP URL") },
+                label = { Text("URL RTMP") },
                 placeholder = { Text("rtmp://a.rtmp.youtube.com/live2") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
@@ -140,14 +140,14 @@ fun DestinationFormScreen(
                     imeAction = ImeAction.Next,
                 ),
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = formFieldColors(),
             )
 
             OutlinedTextField(
                 value = key,
                 onValueChange = { key = it; errorMessage = null },
-                label = { Text("Stream Key") },
+                label = { Text("Chave de transmissão") },
                 placeholder = { Text("xxxx-xxxx-xxxx-xxxx") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
@@ -156,7 +156,7 @@ fun DestinationFormScreen(
                     imeAction = ImeAction.Next,
                 ),
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = formFieldColors(),
             )
 
@@ -164,7 +164,7 @@ fun DestinationFormScreen(
 
             // Color
             Text(
-                text = "COLOR",
+                text = "COR",
                 style = MaterialTheme.typography.labelSmall,
                 color = OghColors.OnSurfaceMuted,
                 letterSpacing = 1.sp,
@@ -179,9 +179,9 @@ fun DestinationFormScreen(
                     Surface(
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .clickable { colorHex = hex },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = color,
                         border = if (isSelected) {
                             ButtonDefaults.outlinedButtonBorder(enabled = true)
@@ -220,13 +220,13 @@ fun DestinationFormScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .semantics { contentDescription = "Submit Destination" },
-                shape = RoundedCornerShape(8.dp),
+                    .semantics { contentDescription = "Adicionar destino" },
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = OghColors.Violet),
                 contentPadding = PaddingValues(vertical = 16.dp),
             ) {
                 Text(
-                    text = if (isEditing) "Save Changes" else "Add Destination",
+                    text = if (isEditing) "Salvar alterações" else "Adicionar destino",
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White,
                 )
