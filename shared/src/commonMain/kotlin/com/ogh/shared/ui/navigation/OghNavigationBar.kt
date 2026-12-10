@@ -26,9 +26,9 @@ import com.ogh.shared.ui.theme.OghColors
  * Primary navigation tabs for the Ogh application.
  */
 enum class NavTab(val title: String, val screen: Screen) {
-    STREAM("Stream", Screen.PREVIEW),
-    SETTINGS("Settings", Screen.SETTINGS),
-    ABOUT("About", Screen.ABOUT),
+    STREAM("Transmissão", Screen.PREVIEW),
+    SETTINGS("Configurações", Screen.SETTINGS),
+    ABOUT("Sobre", Screen.ABOUT),
 }
 
 /**
