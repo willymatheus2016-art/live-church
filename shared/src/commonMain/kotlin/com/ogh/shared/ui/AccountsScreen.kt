@@ -50,13 +50,13 @@ fun AccountsScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable { onBack() }
                         .wrapContentSize(Alignment.Center),
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    text = "Platforms",
+                    text = "Plataformas",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -72,7 +72,7 @@ fun AccountsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "Connect your streaming platforms to manage broadcasts directly from Ogh — no need to visit platform dashboards.",
+                text = "Conecte suas plataformas para gerenciar transmissões diretamente pelo Live Church.",
                 style = MaterialTheme.typography.bodySmall,
                 color = OghColors.OnSurfaceMuted,
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -104,7 +104,7 @@ private fun ProviderCard(
     val providerColor = colorFromHex(provider.colorHex, OghColors.Violet)
 
     Card(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
         ),
@@ -143,7 +143,7 @@ private fun ProviderCard(
                     )
                 } else if (!isConnected) {
                     Text(
-                        text = "Not connected",
+                        text = "Não conectado",
                         style = MaterialTheme.typography.bodySmall,
                         color = OghColors.OnSurfaceMuted,
                     )
@@ -155,30 +155,30 @@ private fun ProviderCard(
                 OutlinedButton(
                     onClick = onDisconnect,
                     modifier = Modifier.semantics {
-                        contentDescription = "Disconnect ${provider.displayName}"
+                        contentDescription = "Desconectar ${provider.displayName}"
                     },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
                 ) {
-                    Text("Disconnect", style = MaterialTheme.typography.labelMedium)
+                    Text("Desconectar", style = MaterialTheme.typography.labelMedium)
                 }
             } else {
                 Button(
                     onClick = onConnect,
                     modifier = Modifier.semantics {
-                        contentDescription = "Connect ${provider.displayName}"
+                        contentDescription = "Conectar ${provider.displayName}"
                     },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = providerColor,
                         contentColor = Color.White,
                     ),
                 ) {
-                    Text("Connect", style = MaterialTheme.typography.labelMedium)
+                    Text("Conectar", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
