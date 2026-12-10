@@ -49,8 +49,8 @@ tags: [smoke]
 - scrollUntilVisible:
     element: "Formato da transmissão"
     direction: UP
-- tapOn: "Horizontal (16:9)"
-- tapOn: "Vertical (9:16)"
+- tapOn: "Horizontal.*16:9.*"
+- tapOn: "Vertical.*9:16.*"
 - scrollUntilVisible:
     element: "720p"
     direction: DOWN
@@ -67,9 +67,9 @@ tags: [smoke]
 - tapOn: "2.5 Mbps"
 - tapOn: "4.5 Mbps"
 - scrollUntilVisible:
-    element: "Logo Live Church (padrão)"
+    element: "Logo Live Church.*padrão.*"
     direction: DOWN
-- assertVisible: "Logo Live Church (padrão)"
+- assertVisible: "Logo Live Church.*padrão.*"
 - scrollUntilVisible:
     element: "Sobre"
     direction: UP

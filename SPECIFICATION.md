@@ -435,7 +435,7 @@ switching, and resume immediately reapply that cached value instead of waiting
 for another sensor event. A display-derived value is only the startup fallback
 until the first physical sensor reading.
 
-The encoder accepts landscape capture dimensions and the chosen output rotation (0 for horizontal, 90 for vertical). Physical camera orientation is applied to the camera
+The encoder and RTMP metadata use the selected canvas dimensions and rotation 0. Camera2 receives landscape sensor dimensions for either canvas. Physical camera orientation is applied to the camera
 texture. The stream portrait viewport follows the current physical orientation.
 The preview counter-rotation and preview portrait flag remain independent.
 Changing device orientation does not rebuild the encoder or RTMP clients.

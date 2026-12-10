@@ -1,0 +1,44 @@
+appId: org.aossie.ogh
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn: "Adicionar RTMP manual"
+- tapOn:
+    text: "Nome do destino"
+    point: "90%,50%"
+- inputText: "Loopback"
+- tapOn: "URL RTMP"
+- inputText: "rtmp://127.0.0.1:1935/live"
+- scrollUntilVisible:
+    element: "Chave de transmissão"
+    direction: DOWN
+- tapOn: "Chave de transmissão"
+- inputText: "test"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Confirmar destino"
+    direction: DOWN
+- tapOn: "Confirmar destino"
+- tapOn: "←"
+- runFlow:
+    when:
+      true: ${FORMAT == 'portrait'}
+    commands:
+      - scrollUntilVisible:
+          element: "Horizontal.*16:9.*"
+          direction: DOWN
+      - tapOn: "Horizontal.*16:9.*"
+      - tapOn: "Vertical.*9:16.*"
+- tapOn: "Transmissão"
+- tapOn: "Áudio do sistema"
+- tapOn: "Microfone"
+- tapOn: "Câmera"
+- tapOn: "Iniciar live"
+- extendedWaitUntil:
+    visible: "AO VIVO"
+    timeout: 30000
+- tapOn: "Imagem"
+- tapOn: "Contraste"
+- assertVisible: "0%"

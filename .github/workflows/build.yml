@@ -81,6 +81,8 @@ jobs:
           echo "3440825f514f537c6a96bcf5de995780c2a4a7f83a43208fdc95d4f1fecfad3b  maestro.zip" | sha256sum --check
           unzip -q maestro.zip -d "$RUNNER_TEMP/maestro"
           echo "$RUNNER_TEMP/maestro/maestro/bin" >> "$GITHUB_PATH"
+      - name: Install local RTMP receiver
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - name: Run Maestro end-to-end suite
         uses: reactivecircus/android-emulator-runner@v2.37.0
         with:
@@ -92,6 +94,7 @@ jobs:
           script: |
             adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
             maestro test .maestro
+            python3 .maestro/rtmp/verify.py
       - name: Upload Maestro diagnostics
         if: always()
         uses: actions/upload-artifact@v7

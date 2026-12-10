@@ -1,0 +1,14 @@
+appId: org.aossie.ogh
+---
+- assertVisible: "-100%"
+- tapOn: "Contraste"
+- tapOn: "Restaurar ajustes"
+- assertVisible: "0%"
+- tapOn: "Fechar"
+- tapOn: "Ocultar vídeo"
+- assertVisible: "VÍDEO OCULTO"
+- tapOn: "Mostrar vídeo"
+- assertVisible: "AO VIVO"
+- tapOn: "Parar"
+- tapOn: "Encerrar live"
+- assertVisible: "Iniciar live"

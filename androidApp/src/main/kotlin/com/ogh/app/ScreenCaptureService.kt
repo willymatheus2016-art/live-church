@@ -28,7 +28,6 @@ import com.pedro.encoder.input.sources.audio.MicrophoneSource
 import com.pedro.encoder.input.sources.audio.MixAudioSource
 import com.pedro.encoder.input.sources.audio.NoAudioSource
 import com.pedro.encoder.input.sources.video.NoVideoSource
-import com.pedro.encoder.input.sources.video.Camera2Source
 import com.pedro.encoder.input.sources.video.VideoSource as EncoderVideoSource
 import com.pedro.encoder.input.video.CameraHelper
 import com.pedro.encoder.input.gl.render.filters.`object`.ImageObjectFilterRender
@@ -413,8 +412,8 @@ class ScreenCaptureService : Service() {
             VideoSource.SCREEN -> reusableScreenSource(
                 requireNotNull(projection) { "Screen capture permission is missing" },
             )
-            VideoSource.BACK_CAMERA -> Camera2Source(applicationContext)
-            VideoSource.FRONT_CAMERA -> Camera2Source(applicationContext).apply { switchCamera() }
+            VideoSource.BACK_CAMERA -> CameraCaptureSource(applicationContext, frontFacing = false)
+            VideoSource.FRONT_CAMERA -> CameraCaptureSource(applicationContext, frontFacing = true)
         }
 
     private fun reusableScreenSource(projection: MediaProjection): ReusableScreenSource {
@@ -874,12 +873,14 @@ class ScreenCaptureService : Service() {
             },
         )
     
+        // RootEncoder 2.7.5 advertises these dimensions directly in RTMP metadata.
+        val (width, height) = encodedVideoDimensions()
         val prepared = multiStream.prepareVideo(
-            videoConfig.width,
-            videoConfig.height,
+            width,
+            height,
             videoConfig.bitrate,
             fps = videoConfig.fps,
-            rotation = outputFormat.rotation,
+            rotation = 0,
         )
     
         if (prepared) {

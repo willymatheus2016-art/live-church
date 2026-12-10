@@ -36,9 +36,9 @@ data class VideoSettings(
     val image: ImageAdjustments = ImageAdjustments(),
 )
 
-enum class OutputFormat(val label: String, val rotation: Int) {
-    LANDSCAPE("Horizontal (16:9)", 0),
-    PORTRAIT("Vertical (9:16)", 90),
+enum class OutputFormat(val label: String) {
+    LANDSCAPE("Horizontal (16:9)"),
+    PORTRAIT("Vertical (9:16)"),
 }
 
 /** Percentage offsets from neutral. Sharpness only increases. */

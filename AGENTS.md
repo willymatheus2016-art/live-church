@@ -114,7 +114,7 @@ Camera preview and encoded output preserve aspect ratio. A service-owned
 physical-orientation tracker keeps camera frames upright independently of
 Android auto-rotate and the persisted activity-orientation lock, including
 after preview reattachment. Derive preview viewport orientation from its actual
-surface dimensions, not the sensor or encoded canvas. Pass landscape source dimensions and the user-selected output rotation (0 or 90) to the encoder. Do not derive encoder dimensions from physical or UI
+surface dimensions, not the sensor or encoded canvas. Pass the selected canvas dimensions and rotation 0 to the encoder. Camera2 keeps its native landscape capture dimensions. Do not derive encoder dimensions from physical or UI
 orientation. Apply physical orientation to the camera texture, preserve the
 preview counter-rotation, derive stream portrait state from physical
 orientation, and derive preview portrait state from its actual surface.
