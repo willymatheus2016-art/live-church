@@ -63,8 +63,8 @@ data class ImageAdjustments(
     val saturation: Int = 0,
     val temperature: Int = 0,
     val exposure: Int = 0,
-    val zoomPercent: Int = 100,
     val sharpness: Int = 0,
+    val zoomPercent: Int = 100,
 )
 
 /** Video inputs supported without introducing a second encoding pipeline. */
