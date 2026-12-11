@@ -56,6 +56,7 @@ internal object SettingsJsonCodec {
         put("video", JSONObject().apply {
             put("source", settings.videoSettings.source.name)
             put("resolution", settings.videoSettings.resolution.name)
+            put("quality", settings.videoSettings.quality.name)
             put("fps", settings.videoSettings.fps)
             put("bitrate", settings.videoSettings.bitrate)
             put("lockOrientation", settings.videoSettings.lockOrientation)
@@ -67,6 +68,7 @@ internal object SettingsJsonCodec {
                 put("saturation", settings.videoSettings.image.saturation)
                 put("temperature", settings.videoSettings.image.temperature)
                 put("exposure", settings.videoSettings.image.exposure)
+                put("zoomPercent", settings.videoSettings.image.zoomPercent)
                 put("sharpness", settings.videoSettings.image.sharpness)
             })
             put("pauseImageUri", settings.videoSettings.pauseImageUri)
@@ -101,6 +103,7 @@ internal object SettingsJsonCodec {
                     video?.optString("resolution"),
                     defaults.videoSettings.resolution,
                 ),
+                quality = enumValue(video?.optString("quality"), defaults.videoSettings.quality),
                 fps = video?.optInt("fps", defaults.videoSettings.fps)
                     ?: defaults.videoSettings.fps,
                 bitrate = video?.optInt("bitrate", defaults.videoSettings.bitrate)
@@ -120,6 +123,7 @@ internal object SettingsJsonCodec {
                     saturation = image?.optInt("saturation", 0)?.coerceIn(-100, 100) ?: 0,
                     temperature = image?.optInt("temperature", 0)?.coerceIn(-100, 100) ?: 0,
                     exposure = image?.optInt("exposure", 0)?.coerceIn(-100, 100) ?: 0,
+                    zoomPercent = image?.optInt("zoomPercent", 100)?.coerceIn(100, 400) ?: 100,
                     sharpness = image?.optInt("sharpness", 0)?.coerceIn(0, 100) ?: 0,
                 ),
                 pauseImageUri = video?.nullableString("pauseImageUri"),

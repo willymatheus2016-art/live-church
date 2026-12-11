@@ -1,5 +1,7 @@
 package com.ogh.shared.ui
 
+import com.ogh.shared.domain.QualityMode
+import com.ogh.shared.domain.youtubeLatency
 import com.ogh.shared.domain.OutputFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -118,6 +120,7 @@ fun SettingsScreen(
         ) {
             if (hasDestinations) {
                 StreamDetailsCard(
+                    videoSettings = videoSettings,
                     metadata = metadata,
                     onMetadataChanged = onMetadataChanged,
                 )
@@ -147,6 +150,16 @@ fun SettingsScreen(
                     optionLabel = OutputFormat::label,
                     onSelected = { onVideoSettingsChanged(videoSettings.copy(outputFormat = it)) },
                 )
+                PresetDropdown(
+                    label = "Qualidade para YouTube",
+                    selected = videoSettings.quality,
+                    options = QualityMode.entries,
+                    optionLabel = QualityMode::label,
+                    onSelected = { onVideoSettingsChanged(it.applyTo(videoSettings)) },
+                )
+                if (videoSettings.quality != QualityMode.MANUAL) {
+                    Text("${videoSettings.resolution.label} · 30 fps · ${formatVideoBitrate(videoSettings.bitrate)} · Latência normal")
+                } else {
                 ResolutionSetting(
                     current = videoSettings.resolution,
                     onChanged = { onVideoSettingsChanged(videoSettings.copy(resolution = it)) },
@@ -159,6 +172,8 @@ fun SettingsScreen(
                     current = videoSettings.bitrate,
                     onChanged = { onVideoSettingsChanged(videoSettings.copy(bitrate = it)) },
                 )
+                }
+                if (videoSettings.resolution == Resolution.UHD_2160) Text("No YouTube, 4K exige latência normal.")
                 ToggleSetting(
                     label = "Bloquear orientação",
                     description = "Manter a interface na vertical",
@@ -212,6 +227,7 @@ fun SettingsScreen(
 
 @Composable
 private fun StreamDetailsCard(
+    videoSettings: VideoSettings,
     metadata: StreamMetadata,
     onMetadataChanged: (StreamMetadata) -> Unit,
 ) {
@@ -251,8 +267,8 @@ private fun StreamDetailsCard(
             )
             ChoiceChips(
                 label = "Latência",
-                selected = metadata.latencyMode,
-                options = LatencyMode.entries,
+                selected = videoSettings.youtubeLatency(metadata.latencyMode),
+                options = LatencyMode.entries.map(videoSettings::youtubeLatency).distinct(),
                 optionLabel = LatencyMode::displayName,
                 onSelected = { onMetadataChanged(metadata.copy(latencyMode = it)) },
             )

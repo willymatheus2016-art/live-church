@@ -1,18 +1,20 @@
 precision mediump float;
 varying vec2 uv;
 uniform sampler2D frame;
+uniform float zoom;
 uniform vec2 texel;
 uniform vec4 tone; // brightness, contrast, saturation, temperature
 uniform vec2 detail; // exposure multiplier, sharpening amount
 
 void main() {
-    vec4 source = texture2D(frame, uv);
+    vec2 sampleUv = (uv - 0.5) / zoom + 0.5;
+    vec4 source = texture2D(frame, sampleUv);
     vec3 rgb = source.rgb;
     if (detail.y > 0.0) {
-        vec3 neighbors = texture2D(frame, uv + vec2(texel.x, 0.0)).rgb
-                       + texture2D(frame, uv - vec2(texel.x, 0.0)).rgb
-                       + texture2D(frame, uv + vec2(0.0, texel.y)).rgb
-                       + texture2D(frame, uv - vec2(0.0, texel.y)).rgb;
+        vec3 neighbors = texture2D(frame, sampleUv + vec2(texel.x, 0.0)).rgb
+                       + texture2D(frame, sampleUv - vec2(texel.x, 0.0)).rgb
+                       + texture2D(frame, sampleUv + vec2(0.0, texel.y)).rgb
+                       + texture2D(frame, sampleUv - vec2(0.0, texel.y)).rgb;
         rgb += detail.y * (rgb - neighbors * 0.25);
     }
     rgb = rgb * detail.x + tone.x;

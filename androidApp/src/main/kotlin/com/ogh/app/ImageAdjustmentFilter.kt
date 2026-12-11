@@ -23,6 +23,7 @@ internal class ImageAdjustmentFilter : BaseFilterRender() {
     private var frame = 0
     private var tone = 0
     private var detail = 0
+    private var zoom = 0
     private var texel = 0
 
     override fun initGlFilter(context: Context) {
@@ -42,6 +43,7 @@ internal class ImageAdjustmentFilter : BaseFilterRender() {
         frame = glGetUniformLocation(program, "frame")
         tone = glGetUniformLocation(program, "tone")
         detail = glGetUniformLocation(program, "detail")
+        zoom = glGetUniformLocation(program, "zoom")
         texel = glGetUniformLocation(program, "texel")
     }
 
@@ -54,6 +56,7 @@ internal class ImageAdjustmentFilter : BaseFilterRender() {
         glVertexAttribPointer(texture, 2, GL_FLOAT, false, 16, quad)
         glEnableVertexAttribArray(texture)
         val image = adjustments
+        glUniform1f(zoom, image.zoomPercent.coerceIn(100, 400) / 100f)
         glUniform4f(tone, image.brightness / 200f, 1f + image.contrast / 100f,
             1f + image.saturation / 100f, image.temperature / 500f)
         glUniform2f(detail, 2f.pow(image.exposure / 50f), image.sharpness / 50f)

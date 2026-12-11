@@ -275,6 +275,8 @@ Navigation away from Stream is rejected while
 encoding, audio, metadata, and pause-slate inputs stable while the dedicated
 live source controls remain usable.
 
+The camera selector lists available front and back inputs. Image controls include centered digital zoom (100–400%) in preview and output. YouTube quality presets use H.264 at 30 fps and normal latency: 480p/4 Mbps, 720p/8 Mbps and 1080p/14 Mbps. Manual settings retain the selected latency below 4K. YouTube 4K uses normal latency. See https://support.google.com/youtube/answer/2853702 and https://support.google.com/youtube/answer/7444635.
+
 Live Church follows the system light or dark Material 3 theme:
 
 - pale blue-gray and deep navy backgrounds with tonal rounded surfaces;

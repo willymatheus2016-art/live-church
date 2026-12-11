@@ -33,8 +33,23 @@ data class VideoSettings(
     val keepScreenAwake: Boolean = true,
     val pauseImageUri: String? = null,
     val outputFormat: OutputFormat = OutputFormat.LANDSCAPE,
+    val quality: QualityMode = QualityMode.MANUAL,
     val image: ImageAdjustments = ImageAdjustments(),
 )
+
+enum class QualityMode(val label: String, val resolution: Resolution?, val bitrate: Int) {
+    MANUAL("Manual", null, 0),
+    LOW("Recomendado · Baixa", Resolution.SD_480, 4_000_000),
+    MEDIUM("Recomendado · Média", Resolution.HD_720, 8_000_000),
+    HIGH("Recomendado · Alta", Resolution.FHD_1080, 14_000_000);
+
+    fun applyTo(settings: VideoSettings): VideoSettings = if (resolution == null)
+        settings.copy(quality = this)
+    else settings.copy(quality = this, resolution = resolution, fps = 30, bitrate = bitrate)
+}
+
+fun VideoSettings.youtubeLatency(requested: LatencyMode): LatencyMode =
+    if (resolution == Resolution.UHD_2160 || quality != QualityMode.MANUAL) LatencyMode.NORMAL else requested
 
 enum class OutputFormat(val label: String) {
     LANDSCAPE("Horizontal (16:9)"),
@@ -48,6 +63,7 @@ data class ImageAdjustments(
     val saturation: Int = 0,
     val temperature: Int = 0,
     val exposure: Int = 0,
+    val zoomPercent: Int = 100,
     val sharpness: Int = 0,
 )
 

@@ -20,6 +20,7 @@ private enum class ImageControl(
     val read: (ImageAdjustments) -> Int,
     val change: (ImageAdjustments, Int) -> ImageAdjustments,
 ) {
+    ZOOM("Zoom digital", ImageAdjustments::zoomPercent, { settings, value -> settings.copy(zoomPercent = value) }),
     BRIGHTNESS("Brilho", ImageAdjustments::brightness, { settings, value -> settings.copy(brightness = value) }),
     CONTRAST("Contraste", ImageAdjustments::contrast, { settings, value -> settings.copy(contrast = value) }),
     SATURATION("Saturação", ImageAdjustments::saturation, { settings, value -> settings.copy(saturation = value) }),
@@ -64,7 +65,11 @@ internal fun ImageAdjustmentControls(image: ImageAdjustments, onChange: (ImageAd
             Slider(
                 value = control.read(image).toFloat(),
                 onValueChange = { onChange(control.change(image, it.roundToInt())) },
-                valueRange = if (control == ImageControl.SHARPNESS) 0f..100f else -100f..100f,
+                valueRange = when (control) {
+                    ImageControl.ZOOM -> 100f..400f
+                    ImageControl.SHARPNESS -> 0f..100f
+                    else -> -100f..100f
+                },
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = control.label },
                 colors = SliderDefaults.colors(thumbColor = OghColors.BlueLight, activeTrackColor = OghColors.Blue),
             )

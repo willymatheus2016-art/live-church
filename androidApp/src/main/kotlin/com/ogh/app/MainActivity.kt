@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.IBinder
 import android.widget.Toast
 import android.view.WindowManager
+import com.ogh.shared.domain.youtubeLatency
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.SideEffect
@@ -740,14 +741,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun onCameraControlRequested() {
-        val target = nextCameraSource(
-            current = viewModel.videoSettings.value.source,
-            availableSources = availableVideoSources,
-        ) ?: run {
-            Toast.makeText(this, "Nenhuma câmera compatível disponível", Toast.LENGTH_SHORT).show()
-            return
-        }
-        onVideoSourceRequested(target)
+        val cameras = availableVideoSources.filter(VideoSource::usesCamera)
+        if (cameras.isEmpty()) return
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Selecionar câmera")
+            .setSingleChoiceItems(cameras.map { it.displayName }.toTypedArray(),
+                cameras.indexOf(viewModel.videoSettings.value.source)) { dialog, index ->
+                dialog.dismiss()
+                onVideoSourceRequested(cameras[index])
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun onVideoSourceRequested(source: VideoSource) {
@@ -934,7 +938,7 @@ class MainActivity : ComponentActivity() {
                     val accessToken = getValidYouTubeAccessToken()
                     val broadcast = youTubeApiClient.createAndBindBroadcast(
                         accessToken,
-                        viewModel.streamMetadata.value,
+                        viewModel.streamMetadata.value.let { it.copy(latencyMode = viewModel.videoSettings.value.youtubeLatency(it.latencyMode)) },
                     )
                     put(DestinationType.YOUTUBE_OAUTH, broadcast.fullEndpoint)
                 }
