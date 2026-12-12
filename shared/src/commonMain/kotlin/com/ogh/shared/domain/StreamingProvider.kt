@@ -8,7 +8,6 @@ enum class StreamingProvider(
     val colorHex: String,
 ) {
     YOUTUBE("YouTube", "#FF0000"),
-    TWITCH("Twitch", "#9146FF"),
     ;
 }
 

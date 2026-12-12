@@ -60,7 +60,7 @@ revoke access from their
 
 ## User choices
 
-Users can use manual RTMP without connecting a Google or Twitch account. They
+Users can use manual RTMP without connecting a Google account. They
 can stop capture at any time, temporarily replace live video with a pause image
 while audio continues, disable destinations individually, and disconnect
 provider accounts from Ogh's Accounts screen.

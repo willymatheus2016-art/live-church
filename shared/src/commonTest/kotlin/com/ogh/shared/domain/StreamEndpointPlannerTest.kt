@@ -11,18 +11,18 @@ class StreamEndpointPlannerTest {
     fun endpointPlan_combinesEnabledManualAndResolvedProviderDestinationsInOrder() {
         val manual = destination("manual", DestinationType.RTMP_MANUAL)
         val disabled = destination("disabled", DestinationType.RTMP_MANUAL, enabled = false)
-        val twitch = destination("twitch", DestinationType.TWITCH_OAUTH)
+        val youtube = destination("youtube", DestinationType.YOUTUBE_OAUTH)
 
         assertEquals(
             listOf(
                 "rtmps://example.com/live/key",
-                "rtmps://live.twitch.tv/app/provider-key",
+                "rtmps://video.example/app/provider-key",
             ),
             StreamEndpointPlanner.enabledEndpoints(
-                destinations = listOf(manual, disabled, twitch),
+                destinations = listOf(manual, disabled, youtube),
                 providerEndpoints = mapOf(
-                    DestinationType.TWITCH_OAUTH to
-                        "rtmps://live.twitch.tv/app/provider-key",
+                    DestinationType.YOUTUBE_OAUTH to
+                        "rtmps://video.example/app/provider-key",
                 ),
             ),
         )

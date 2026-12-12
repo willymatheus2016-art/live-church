@@ -14,7 +14,6 @@ Client IDs are intentionally stored in the tracked Android resource file
 
 ```xml
 <string name="youtube_client_id" translatable="false">YOUR_GOOGLE_CLIENT_ID</string>
-<string name="twitch_client_id" translatable="false">YOUR_TWITCH_CLIENT_ID</string>
 ```
 
 The official Ogh clients are configured there. No environment variables, local
@@ -24,26 +23,6 @@ values with client IDs registered to their own app.
 Do not put OAuth access tokens, refresh tokens, stream keys, API secrets, signing
 keys, passwords, or client secrets in this file. Only the two public client IDs
 belong in source control.
-
-## Twitch
-
-Ogh uses Twitch Device Authorization Grant for a native public client without a
-backend-held client secret.
-
-1. Enable two-factor authentication on the maintainer Twitch account.
-2. Open the [Twitch Developer Console](https://dev.twitch.tv/console/apps) and
-   register an application.
-3. Use `Ogh` as the application name and select the broadcasting category.
-4. Select **Public** as the client type. Device authorization does not send a
-   redirect URI. If the console requires one, register a maintainer-controlled
-   HTTPS URL rather than an application custom scheme.
-5. Copy the Client ID into `twitch_client_id` in `strings.xml`. Do not copy the
-   client secret into the project.
-
-When a user connects Twitch, Ogh opens the activation URL returned by Twitch,
-polls the token endpoint at Twitch's requested interval, and stores the resulting
-user tokens with Android Keystore encryption. Twitch polling handles pending,
-slow-down, denial and expiration.
 
 ## YouTube
 

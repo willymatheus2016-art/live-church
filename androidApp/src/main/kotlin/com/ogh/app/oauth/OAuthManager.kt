@@ -36,9 +36,6 @@ class OAuthManager(
      * Returns null if no client ID is configured for this provider.
      */
     fun createAuthIntent(provider: StreamingProvider): Intent? {
-        require(provider == StreamingProvider.YOUTUBE) {
-            "Twitch authentication uses TwitchDeviceAuthClient"
-        }
         val clientId = OAuthConfig.getClientId(provider, context) ?: run {
             Log.w(TAG, "No client ID configured for ${provider.displayName}")
             return null
@@ -126,9 +123,6 @@ class OAuthManager(
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit,
     ) {
-        require(provider == StreamingProvider.YOUTUBE) {
-            "Twitch refresh tokens are managed by TwitchDeviceAuthClient"
-        }
         val account = tokenManager.getAccount(provider) ?: run {
             onError("Nenhuma conta encontrada para ${provider.displayName}")
             return

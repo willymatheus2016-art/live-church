@@ -1,6 +1,13 @@
 package org.aossie.ogh
 
 import android.Manifest
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
@@ -45,7 +52,6 @@ import androidx.lifecycle.ViewModelProvider
 import org.aossie.ogh.oauth.OAuthConfig
 import org.aossie.ogh.oauth.OAuthManager
 import org.aossie.ogh.oauth.TokenManager
-import org.aossie.ogh.oauth.TwitchDeviceAuthClient
 import org.aossie.ogh.oauth.YouTubeApiClient
 import org.aossie.ogh.oauth.GoogleTokenRevoker
 import org.aossie.ogh.data.SecureDestinationStorage
@@ -126,7 +132,6 @@ class MainActivity : ComponentActivity() {
     lateinit var tokenManager: TokenManager
         private set
     private lateinit var oauthManager: OAuthManager
-    private val twitchAuthClient = TwitchDeviceAuthClient()
     private val youTubeApiClient = YouTubeApiClient()
     private val googleTokenRevoker = GoogleTokenRevoker()
     private var pendingOAuthProvider by mutableStateOf<StreamingProvider?>(null)
@@ -401,7 +406,29 @@ class MainActivity : ComponentActivity() {
             }
 
             OghTheme {
-                val showNavigationBar = !streamState.locksConfiguration && currentScreen in setOf(
+                val wide = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                val preview = currentScreen == Screen.PREVIEW
+                var controls by remember(currentScreen) { mutableStateOf(true) }
+                var panel by remember(currentScreen) { mutableStateOf(false) }
+                val studio = if (previewServiceReady) ScreenCaptureService.instance?.studio else null
+                if (preview && studio != null) {
+                    if (panel) AudioPanel(studio, streamState.locksConfiguration, audioSettings.enableMicrophone, audioSettings.stereo,
+                        toggle = { panel = false; onMicrophoneToggleRequested() },
+                        changeStereo = { viewModel.updateAudioSettings(audioSettings.copy(stereo = !audioSettings.stereo)) },
+                        dismiss = { panel = false })
+                    studio.offer?.let { input ->
+                        AlertDialog(onDismissRequest = { studio.offer = null },
+                            title = { Text("Microfone externo detectado") },
+                            text = { Text("Usar $input na transmissão?") },
+                            confirmButton = { TextButton(onClick = {
+                                studio.preferred = input
+                                studio.save()
+                                studio.offer = null
+                            }) { Text("Usar externo") } },
+                            dismissButton = { TextButton(onClick = { studio.offer = null }) { Text("Manter atual") } })
+                    }
+                }
+                val showNavigationBar = (!preview || (!wide && controls)) && !streamState.locksConfiguration && currentScreen in setOf(
                     Screen.PREVIEW,
                     Screen.SETTINGS,
                     Screen.ABOUT,
@@ -410,6 +437,8 @@ class MainActivity : ComponentActivity() {
                 val darkTheme = isSystemInDarkTheme()
                 SideEffect {
                     val bars = WindowCompat.getInsetsController(window, window.decorView)
+                    bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    if (preview) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
                     bars.isAppearanceLightStatusBars = !darkTheme && currentScreen != Screen.PREVIEW
                     bars.isAppearanceLightNavigationBars = !darkTheme && showNavigationBar
                 }
@@ -433,7 +462,7 @@ class MainActivity : ComponentActivity() {
                                         val targetScreen = when (tab) {
                                             NavTab.STREAM -> Screen.PREVIEW
                                             NavTab.SETTINGS -> Screen.SETTINGS
-                                            NavTab.ABOUT -> Screen.ABOUT
+                                            NavTab.DESTINATIONS -> Screen.DESTINATIONS
                                         }
                                         if (targetScreen != currentScreen) {
                                             if (targetScreen == Screen.ABOUT) {
@@ -477,7 +506,21 @@ class MainActivity : ComponentActivity() {
                                 onImageChanged = viewModel::updateImageAdjustments,
                                 onSelectScreen = { onVideoSourceRequested(VideoSource.SCREEN) },
                                 onSelectCamera = ::onCameraControlRequested,
-                                onToggleMicrophone = ::onMicrophoneToggleRequested,
+                                onToggleMicrophone = { if (studio != null) panel = true else onMicrophoneToggleRequested() },
+                                onVisibility = { controls = it },
+                                onOpenSettings = { navigateToConfiguration(Screen.SETTINGS) },
+                                monitor = { StudioMonitor(studio, audioSettings.enableMicrophone,
+                                    streamState == StreamState.STREAMING || streamState == StreamState.PAUSED,
+                                    streamingStats.currentBitrate, videoSettings.bitrate) },
+                                cameraControls = { LensControls() },
+                                onFocus = { x, y, w, h ->
+                                    val now = android.os.SystemClock.uptimeMillis()
+                                    val event = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, y, 0)
+                                    try {
+                                        val bounds = android.view.View(this@MainActivity).apply { layout(0, 0, w, h) }
+                                        runCatching { ScreenCaptureService.instance?.cameraInput?.tap(bounds, event) }
+                                    } finally { event.recycle() }
+                                },
                                 onToggleSystemAudio = ::onSystemAudioToggleRequested,
                                 onStartStream = { onStartStreamRequested() },
                                 onStopStream = { onStopStreamRequested() },
@@ -520,6 +563,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = { navigateBack() },
                             )
                             Screen.SETTINGS -> SettingsScreen(
+                                onAbout = { previousRootScreen = Screen.SETTINGS; currentScreen = Screen.ABOUT },
                                 videoSettings = videoSettings,
                                 metadata = streamMetadata,
                                 destinations = destinations,
@@ -796,10 +840,6 @@ class MainActivity : ComponentActivity() {
 
     /** Initiates OAuth flow for a streaming provider. */
     private fun connectProvider(provider: StreamingProvider) {
-        if (provider == StreamingProvider.TWITCH) {
-            connectTwitch()
-            return
-        }
         val intent = oauthManager.createAuthIntent(provider)
         if (intent == null) {
             Toast.makeText(
@@ -811,46 +851,6 @@ class MainActivity : ComponentActivity() {
         }
         pendingOAuthProvider = provider
         oauthLauncher.launch(intent)
-    }
-
-    private fun connectTwitch() {
-        val clientId = OAuthConfig.getClientId(StreamingProvider.TWITCH, this)
-        if (clientId == null) {
-            Toast.makeText(
-                this,
-                "O acesso à Twitch ainda não foi configurado neste aplicativo.",
-                Toast.LENGTH_LONG,
-            ).show()
-            return
-        }
-
-        lifecycleScope.launch {
-            runCatching {
-                val authorization = withContext(Dispatchers.IO) {
-                    twitchAuthClient.requestDeviceAuthorization(clientId)
-                }
-                startActivity(Intent(Intent.ACTION_VIEW, authorization.verificationUri.toUri()))
-                Toast.makeText(
-                    this@MainActivity,
-                    "Confirme o código ${authorization.userCode} na Twitch",
-                    Toast.LENGTH_LONG,
-                ).show()
-                val account = withContext(Dispatchers.IO) {
-                    twitchAuthClient.awaitAccount(clientId, authorization)
-                }
-                if (!tokenManager.saveAccount(account)) {
-                    error("Armazenamento seguro de acesso indisponível")
-                }
-                viewModel.addProviderDestination(StreamingProvider.TWITCH)
-                Toast.makeText(this@MainActivity, "Conta conectada à Twitch", Toast.LENGTH_SHORT).show()
-            }.onFailure { error ->
-                Toast.makeText(
-                    this@MainActivity,
-                    error.message ?: "Falha ao entrar na Twitch",
-                    Toast.LENGTH_LONG,
-                ).show()
-            }
-        }
     }
 
     private fun disconnectProvider(provider: StreamingProvider) {
@@ -865,22 +865,6 @@ class MainActivity : ComponentActivity() {
                     Toast.makeText(
                         this@MainActivity,
                         "Falha ao revogar o acesso ao YouTube. Confira a conexão e tente novamente.",
-                        Toast.LENGTH_LONG,
-                    ).show()
-                    return@launch
-                }
-            } else if (provider == StreamingProvider.TWITCH) {
-                val clientId = OAuthConfig.getClientId(provider, this@MainActivity)
-                    ?: error("Configure o ID de cliente da Twitch")
-                val revoked = runCatching {
-                    withContext(Dispatchers.IO) {
-                        twitchAuthClient.revoke(clientId, account.accessToken)
-                    }
-                }
-                if (revoked.isFailure) {
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Falha ao revogar o acesso à Twitch. Confira a conexão e tente novamente.",
                         Toast.LENGTH_LONG,
                     ).show()
                     return@launch
@@ -918,22 +902,6 @@ class MainActivity : ComponentActivity() {
             val enabledTypes = viewModel.destinationRepository.getEnabledDestinations()
                 .mapTo(mutableSetOf()) { it.type }
             buildMap {
-                if (DestinationType.TWITCH_OAUTH in enabledTypes) {
-                    var account = tokenManager.getAccount(StreamingProvider.TWITCH)
-                        ?: error("Reconecte a Twitch antes de iniciar a live")
-                    val clientId = OAuthConfig.getClientId(StreamingProvider.TWITCH, this@MainActivity)
-                        ?: error("Configure o ID de cliente da Twitch")
-                    if (account.expiresAtMs <= System.currentTimeMillis() + TOKEN_EXPIRY_SKEW_MS) {
-                        account = twitchAuthClient.refreshAccount(clientId, account)
-                        if (!tokenManager.saveAccount(account)) {
-                            error("Armazenamento seguro de acesso indisponível")
-                        }
-                    }
-                    put(
-                        DestinationType.TWITCH_OAUTH,
-                        twitchAuthClient.getStreamEndpoint(clientId, account),
-                    )
-                }
                 if (DestinationType.YOUTUBE_OAUTH in enabledTypes) {
                     val accessToken = getValidYouTubeAccessToken()
                     val broadcast = youTubeApiClient.createAndBindBroadcast(
@@ -1108,7 +1076,7 @@ class MainActivity : ComponentActivity() {
         videoSettings: VideoSettings,
         settingsLoaded: Boolean,
     ) {
-        requestedOrientation = requestedOrientationFor(
+        requestedOrientation = if (isActive) ActivityInfo.SCREEN_ORIENTATION_LOCKED else requestedOrientationFor(
             lockOrientation = videoSettings.lockOrientation,
             settingsLoaded = settingsLoaded,
         )

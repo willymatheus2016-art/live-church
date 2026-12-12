@@ -69,6 +69,5 @@ class DestinationRepository {
 
     private fun destinationType(provider: StreamingProvider): DestinationType = when (provider) {
         StreamingProvider.YOUTUBE -> DestinationType.YOUTUBE_OAUTH
-        StreamingProvider.TWITCH -> DestinationType.TWITCH_OAUTH
     }
 }

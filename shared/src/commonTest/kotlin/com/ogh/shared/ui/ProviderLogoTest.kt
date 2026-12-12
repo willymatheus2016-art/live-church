@@ -11,7 +11,6 @@ class ProviderLogoTest {
     @Test
     fun providerDestinationsResolveToTheirProvider() {
         assertEquals(StreamingProvider.YOUTUBE, DestinationType.YOUTUBE_OAUTH.provider)
-        assertEquals(StreamingProvider.TWITCH, DestinationType.TWITCH_OAUTH.provider)
     }
 
     @Test

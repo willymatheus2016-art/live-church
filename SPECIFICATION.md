@@ -141,10 +141,9 @@ Only manual destinations are serialized to the manual-destination store.
 
 ### 3.3 Provider platforms
 
-Platforms lists YouTube and Twitch, each identified by its code-drawn brand
+Platforms lists YouTube, each identified by its code-drawn brand
 icon (`ProviderLogo.kt`) beside its name. The onboarding **Connect a platform**
 buttons show only the icon; their accessible names remain **Connect YouTube**
-and **Connect Twitch**. Provider destinations use the same icon in place of
 the color dot in the Destinations list, where it fades while the destination is
 disabled, and in the Preview **Sending to** strip. A provider is either
 disconnected, in a connection operation, or connected with its locally retained
@@ -154,7 +153,7 @@ removes that destination and the local account record after attempting provider
 revocation.
 
 Provider destinations store no ingest key. Their `DestinationType` is
-`YOUTUBE_OAUTH` or `TWITCH_OAUTH`, and their endpoint is resolved in memory for
+`YOUTUBE_OAUTH`, and their endpoint is resolved in memory for
 each preparation.
 
 ### 3.4 Settings
@@ -512,25 +511,6 @@ shortly), and `accessNotConfigured` (API not enabled for the build). Another
 valid reason is appended to the HTTP status; an HTTP 401 without a known reason
 asks the user to reconnect. Google's free-text `message` is never shown.
 
-### 7.2 Twitch
-
-Twitch uses the native/public Device Authorization Grant with no redirect or
-client secret.
-
-| Property | Value |
-|---|---|
-| Identity base | `https://id.twitch.tv/oauth2` |
-| Helix base | `https://api.twitch.tv/helix` |
-| Scope | `channel:read:stream_key` |
-| Default polling interval | 5 seconds, replaced by provider response |
-
-Ogh requests a device authorization, opens the provider verification URI in
-the browser, polls according to the returned interval, and handles pending,
-slow-down, denial, and expiry responses. It resolves the authenticated user and
-private stream key through Helix immediately before a session, forming the
-Twitch RTMP endpoint only in memory. Refresh and revocation use client ID plus
-the user's token and no secret.
-
 ## 8. Data model and persistence
 
 ### 8.1 Shared domain
@@ -664,7 +644,7 @@ validation. Android JVM tests cover ViewModel state/destination behavior and
 per-output RTMP aggregation across pipelines (including replacement racing
 delivery, delayed release, and overlapping terminal callbacks),
 permission predicates, settings and destination codecs, OAuth configuration,
-Twitch device/refresh/revoke flows, YouTube requests/parsing, and Google
+YouTube requests/parsing, and Google
 revocation using MockWebServer.
 
 The Maestro suite runs in this order:
@@ -672,7 +652,6 @@ The Maestro suite runs in this order:
 1. initial Settings setup, Preview controls, navigation, and settings/process-death persistence;
 2. manual destination add/edit/delete;
 3. YouTube authorization origin loading; and
-4. Twitch activation origin loading.
 
 The browser flows prove navigation to the live provider pages and reject known
 configuration errors. They do not complete real account consent. Provider
@@ -727,7 +706,6 @@ A production-ready change preserves all applicable statements below:
   destination is configured.
 - Manual RTMP works without Google Play Services or a provider account.
 - YouTube browser authorization can start without Google Play Services.
-- Twitch device authorization opens the provider-supplied verification page.
 - Destination CRUD validates and persists manual secrets encrypted.
 - Connected providers appear as one independently toggleable destination.
 - New installations default to screen, 720p30/2.5 Mbps, microphone and system
@@ -768,7 +746,7 @@ following dependency order:
    settings with codec tests and backup exclusion.
 4. Implement the destination repository and activity-scoped ViewModel state,
    validation, preparation lock, endpoint assembly, and callback aggregation.
-5. Implement AppAuth YouTube PKCE, Twitch device authorization, refresh,
+5. Implement AppAuth YouTube PKCE, refresh,
    revocation, and provider API clients with MockWebServer tests.
 6. Implement MainActivity permission/document/OAuth result orchestration and
    dynamic repository metadata.
@@ -790,3 +768,10 @@ setup, or changelog as applicable. A choice that constrains later architecture
 updates `DECISIONS.md`. Routine refactors and visual polish remain in Git
 history. Pull requests use the full regression template and explain every
 unchecked or not-applicable item.
+
+## Live Church camera console
+The display drives the camera transform once. The Activity locks at preparation.
+Preview uses aspect fit. Tap to focus, pinch to zoom, drag vertically for exposure,
+double tap for a clean view. USB, headset and built-in routing are device preferences.
+The PCM meter and digital gain operate on the combined signal when playback is enabled.
+Mixer mode requests unprocessed audio or voice recognition and disables app noise suppression.

@@ -8,7 +8,7 @@ package com.ogh.shared.domain
  * enable/disable them independently.
  *
  * @property id Unique identifier for this destination.
- * @property name Human-readable label (e.g. "YouTube", "Twitch").
+ * @property name Human-readable label (e.g. "YouTube").
  * @property rtmpUrl The RTMP server URL (e.g. "rtmp://a.rtmp.youtube.com/live2").
  * @property streamKey The secret stream key provided by the platform.
  * @property enabled Whether this destination participates in streaming sessions.
@@ -49,6 +49,4 @@ enum class DestinationType {
     /** YouTube destination managed through the connected Google account. */
     YOUTUBE_OAUTH,
 
-    /** Twitch destination managed through the connected Twitch account. */
-    TWITCH_OAUTH,
 }

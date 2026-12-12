@@ -41,7 +41,7 @@ internal fun ImageAdjustmentControls(image: ImageAdjustments, onChange: (ImageAd
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box {
                 TextButton(onClick = { expanded = true }) {
-                    Text(selected?.label ?: "Imagem", color = Color.White)
+                    Text(selected?.label ?: "Imagem  ·  ${image.zoomPercent / 100f}×", color = Color.White)
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     ImageControl.entries.forEach { control ->

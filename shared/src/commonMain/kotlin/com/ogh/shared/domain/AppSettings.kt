@@ -29,7 +29,7 @@ data class VideoSettings(
     val resolution: Resolution = Resolution.HD_720,
     val fps: Int = 30,
     val bitrate: Int = 2_500_000,
-    val lockOrientation: Boolean = true,
+    val lockOrientation: Boolean = false,
     val keepScreenAwake: Boolean = true,
     val pauseImageUri: String? = null,
     val outputFormat: OutputFormat = OutputFormat.LANDSCAPE,

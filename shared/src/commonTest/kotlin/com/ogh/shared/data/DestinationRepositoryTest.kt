@@ -16,10 +16,10 @@ class DestinationRepositoryTest {
 
         repository.addProviderDestination(StreamingProvider.YOUTUBE)
         repository.addProviderDestination(StreamingProvider.YOUTUBE)
-        repository.addProviderDestination(StreamingProvider.TWITCH)
+        assertEquals(1, repository.count())
         repository.removeProviderDestination(StreamingProvider.YOUTUBE)
 
-        assertEquals(listOf("Twitch"), repository.destinations.value.map(Destination::name))
+        assertEquals(emptyList<String>(), repository.destinations.value.map(Destination::name))
     }
 
     @Test
@@ -28,7 +28,7 @@ class DestinationRepositoryTest {
         var persisted: List<Destination>? = null
         repository.onChanged = { persisted = it }
         val manual = destination(id = "manual")
-        val provider = destination(id = "provider", type = DestinationType.TWITCH_OAUTH)
+        val provider = destination(id = "provider", type = DestinationType.YOUTUBE_OAUTH)
 
         repository.restoreManualDestinations(listOf(manual, provider))
 

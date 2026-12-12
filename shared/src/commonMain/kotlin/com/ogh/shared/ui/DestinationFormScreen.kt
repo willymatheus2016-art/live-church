@@ -113,7 +113,7 @@ fun DestinationFormScreen(
                 value = name,
                 onValueChange = { name = it; errorMessage = null },
                 label = { Text("Nome do destino") },
-                placeholder = { Text("Ex.: YouTube, Facebook, Twitch") },
+                placeholder = { Text("Ex.: YouTube, Facebook") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),

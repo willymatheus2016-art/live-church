@@ -26,9 +26,9 @@ import androidx.compose.ui.unit.dp
  * Primary navigation tabs for the Ogh application.
  */
 enum class NavTab(val title: String, val screen: Screen) {
-    STREAM("Transmissão", Screen.PREVIEW),
+    STREAM("Câmera", Screen.PREVIEW),
     SETTINGS("Configurações", Screen.SETTINGS),
-    ABOUT("Sobre", Screen.ABOUT),
+    DESTINATIONS("Transmissão", Screen.DESTINATIONS),
 }
 
 /**
@@ -43,9 +43,10 @@ fun OghNavigationBar(
 ) {
     val activeTab = when (currentScreen) {
         Screen.PREVIEW -> NavTab.STREAM
-        Screen.SETTINGS, Screen.DESTINATIONS, Screen.ACCOUNTS,
+        Screen.DESTINATIONS -> NavTab.DESTINATIONS
+        Screen.SETTINGS, Screen.ACCOUNTS,
         Screen.ADD_DESTINATION, Screen.EDIT_DESTINATION -> NavTab.SETTINGS
-        Screen.ABOUT -> NavTab.ABOUT
+        Screen.ABOUT -> NavTab.SETTINGS
     }
 
     NavigationBar(
@@ -99,7 +100,7 @@ private fun NavTabIcon(
         when (tab) {
             NavTab.STREAM -> drawStreamIcon(color, isSelected)
             NavTab.SETTINGS -> drawSettingsIcon(color)
-            NavTab.ABOUT -> drawAboutIcon(color)
+            NavTab.DESTINATIONS -> drawAboutIcon(color)
         }
     }
 }

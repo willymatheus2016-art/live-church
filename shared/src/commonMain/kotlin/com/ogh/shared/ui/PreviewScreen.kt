@@ -1,73 +1,22 @@
 package com.ogh.shared.ui
 
-import com.ogh.shared.domain.ImageAdjustments
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.ogh.shared.domain.AudioSettings
-import com.ogh.shared.domain.Destination
-import com.ogh.shared.domain.StreamState
-import com.ogh.shared.domain.StreamingStats
-import com.ogh.shared.domain.VideoSettings
-import com.ogh.shared.domain.VideoSource
-import com.ogh.shared.ui.theme.OghBrandGradient
-import com.ogh.shared.ui.theme.OghColors
-import com.ogh.shared.ui.theme.OghSpacing
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.*
+import com.ogh.shared.domain.*
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 /** Platform-neutral state for the focused stream preview and its live controls. */
 data class PreviewUiState(
@@ -80,14 +29,6 @@ data class PreviewUiState(
     val availableVideoSources: List<VideoSource>,
     val isSourceSwitching: Boolean = false,
 )
-
-private val ControlHeight = 56.dp
-
-/**
- * The root preview screen. Configuration lives on Settings; this screen keeps
- * only the selected-source preview and controls needed immediately before or
- * during a broadcast.
- */
 @Composable
 fun PreviewScreen(
     state: PreviewUiState,
@@ -102,360 +43,123 @@ fun PreviewScreen(
     onPauseVideo: () -> Unit,
     onResumeVideo: () -> Unit,
     onOpenDestinations: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onFocus: (Float, Float, Int, Int) -> Unit,
+    onVisibility: (Boolean) -> Unit,
+    monitor: @Composable () -> Unit,
+    cameraControls: @Composable () -> Unit,
 ) {
-    val isPreparing = state.streamState == StreamState.PREPARING
-    val isStreaming = state.streamState == StreamState.STREAMING
-    val isPaused = state.streamState == StreamState.PAUSED
-    val isActive = state.streamState.locksConfiguration
-    val isCamera = state.videoSettings.source.usesCamera
-    val cameraCount = state.availableVideoSources.count(VideoSource::usesCamera)
-
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val useSingleControlRow = maxWidth > maxHeight
-        Scaffold(
-            containerColor = Color.Black,
-            bottomBar = {
-                PreviewControls(
-                    selectedSource = state.videoSettings.source,
-                    audioSettings = state.audioSettings,
-                    destinations = state.destinations,
-                    cameraCount = cameraCount,
-                    streamState = state.streamState,
-                    isSourceSwitching = state.isSourceSwitching,
-                    useSingleRow = useSingleControlRow,
-                    onSelectScreen = onSelectScreen,
-                    onSelectCamera = onSelectCamera,
-                    onToggleMicrophone = onToggleMicrophone,
-                    onToggleSystemAudio = onToggleSystemAudio,
-                    onStartStream = onStartStream,
-                    onStopStream = onStopStream,
-                    onPauseVideo = onPauseVideo,
-                    onResumeVideo = onResumeVideo,
-                    onOpenDestinations = onOpenDestinations,
-                )
-            },
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-            ) {
-                previewContent(Modifier.fillMaxSize())
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent),
-                            ),
-                        )
-                        .statusBarsPadding()
-                        .padding(horizontal = OghSpacing.Large, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(OghSpacing.Medium),
-                ) {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 38.dp)) {
-                        if (!isPreparing && !isPaused) {
-                            ImageAdjustmentControls(state.videoSettings.image, onImageChanged)
-                        }
-                        if (!isActive) LiveChurchMark(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .align(Alignment.CenterEnd),
-                        )
-                        if (isActive) {
-                            LiveBadge(
-                                streamState = state.streamState,
-                                modifier = Modifier.align(Alignment.CenterEnd),
-                            )
-                        }
-                    }
-                    if (state.streamState != StreamState.IDLE) {
-                        SessionStatus(
-                            statusMessage = if (state.isSourceSwitching) {
-                                "Trocando fonte…"
-                            } else {
-                                state.statusMessage
-                            },
-                            elapsedTime = if (isActive) state.stats.formattedTime else null,
-                            bitrate = if (isActive) state.stats.formattedBitrate else null,
-                        )
+    val active = state.streamState.locksConfiguration
+    val preparing = state.streamState == StreamState.PREPARING
+    val paused = state.streamState == StreamState.PAUSED
+    val live = paused || state.streamState == StreamState.STREAMING
+    var visible by remember { mutableStateOf(true) }
+    var stop by remember { mutableStateOf(false) }
+    var touch by remember { mutableStateOf(0) }
+    val video = state.videoSettings
+    val camera = video.source.usesCamera
+    val targets = state.destinations.filter { it.enabled }
+    val latest by rememberUpdatedState(video.image)
+    val change by rememberUpdatedState(onImageChanged)
+    val focus by rememberUpdatedState(onFocus)
+    val blue = Color(0xff51acff)
+    val shade = Color.Black.copy(alpha = .68f)
+    LaunchedEffect(visible) { onVisibility(visible) }
+    LaunchedEffect(live) { visible = true; stop = false }
+    LaunchedEffect(live, touch, visible, stop) {
+        if (live && visible && !stop) { delay(5000); visible = false }
+    }
+    if (stop && live) StopConfirmation(targets.size, { stop = false; onStopStream() }, { stop = false })
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+            touch++
+        }
+    }) {
+        val wide = maxWidth > maxHeight
+        previewContent(Modifier.fillMaxSize())
+        Box(Modifier.matchParentSize().pointerInput(camera, paused) {
+            detectTapGestures(
+                onDoubleTap = { visible = !visible },
+                onTap = {
+                    if (!visible) visible = true
+                    else if (camera && !paused) focus(it.x, it.y, size.width, size.height)
+                }
+            )
+        }.pointerInput(camera, paused, preparing) {
+            if (camera && !paused && !preparing) detectTransformGestures { _, pan, zoom, _ ->
+                val image = latest
+                if (zoom != 1f) change(image.copy(zoomPercent = (image.zoomPercent * zoom).roundToInt().coerceIn(100,400)))
+                else if (pan.y != 0f) change(image.copy(exposure = (image.exposure - pan.y * 200 / size.height).roundToInt().coerceIn(-100,100)))
+            }
+        })
+        val safe = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout).padding(6.dp)
+        Box(safe) {
+            val side = if (wide && visible) 62.dp else 0.dp
+            Column(Modifier.fillMaxWidth().padding(end = side)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(if (active) (if (paused) "PAUSA" else if (preparing) "CONECTANDO" else "AO VIVO") + "  " + state.stats.formattedTime
+                         else video.resolution.label + "   " + (if (video.outputFormat == OutputFormat.PORTRAIT) "9:16" else "16:9") + "   " + video.fps + " FPS",
+                         color = Color.White, fontSize = 12.sp, modifier = Modifier.background(if (live) Color(0xffb71925) else shade)
+                             .clickable(enabled = !active, onClick = onOpenSettings).padding(8.dp))
+                    if (visible || active) Text(if (active) state.stats.formattedBitrate else "Configurações",
+                        color = Color.White, fontSize = 12.sp, modifier = Modifier.background(shade)
+                            .clickable(enabled = !active, onClick = onOpenSettings).padding(8.dp))
+                }
+                if (state.statusMessage.isNotBlank() && state.streamState != StreamState.IDLE)
+                    Text(state.statusMessage, color = Color.White, fontSize = 12.sp, maxLines = 2, modifier = Modifier.background(shade))
+                if (visible && camera && !paused && !preparing) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ImageAdjustmentControls(video.image, onImageChanged)
+                        cameraControls()
                     }
                 }
-
-                if (!isStreaming && !isPaused && !isPreparing) {
-                    Text(
-                        text = if (isCamera) "Prévia da câmera" else "Captura de tela",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = OghSpacing.Medium)
-                            .background(Color.Black.copy(alpha = 0.55f), MaterialTheme.shapes.large)
-                            .padding(horizontal = OghSpacing.Medium, vertical = OghSpacing.Small),
-                    )
+            }
+            if (visible) {
+                Column(Modifier.align(Alignment.BottomStart).padding(end = side, bottom = if (wide) 0.dp else 68.dp)
+                    .background(shade, MaterialTheme.shapes.small).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                    Text(targets.joinToString(" + ") { it.name }.ifEmpty { "Escolher destino" },
+                        color = blue, fontSize = 12.sp, maxLines = 1, modifier = Modifier.clickable(enabled = !active, onClick = onOpenDestinations))
+                    monitor()
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PreviewControls(
-    selectedSource: VideoSource,
-    audioSettings: AudioSettings,
-    destinations: List<Destination>,
-    cameraCount: Int,
-    streamState: StreamState,
-    isSourceSwitching: Boolean,
-    useSingleRow: Boolean,
-    onSelectScreen: () -> Unit,
-    onSelectCamera: () -> Unit,
-    onToggleMicrophone: () -> Unit,
-    onToggleSystemAudio: () -> Unit,
-    onStartStream: () -> Unit,
-    onStopStream: () -> Unit,
-    onPauseVideo: () -> Unit,
-    onResumeVideo: () -> Unit,
-    onOpenDestinations: () -> Unit,
-) {
-    val isPreparing = streamState == StreamState.PREPARING
-    val isPaused = streamState == StreamState.PAUSED
-    val isLive = streamState == StreamState.STREAMING || isPaused
-    val canChangeSource = !isPreparing && !isSourceSwitching
-    val enabledDestinations = destinations.filter(Destination::enabled)
-    var confirmStop by remember { mutableStateOf(false) }
-
-    // A session that ends on its own must not leave a stale confirmation behind.
-    LaunchedEffect(isLive) { if (!isLive) confirmStop = false }
-
-    val inputControls: @Composable RowScope.() -> Unit = {
-        SourceControls(
-            selectedSource = selectedSource,
-            cameraCount = cameraCount,
-            enabled = canChangeSource,
-            onSelectScreen = onSelectScreen,
-            onSelectCamera = onSelectCamera,
-        )
-        SelectionButton(
-            label = "Microfone",
-            icon = OghIcon.MICROPHONE,
-            selected = audioSettings.enableMicrophone,
-            enabled = !isPreparing,
-            onClick = onToggleMicrophone,
-            modifier = Modifier.weight(0.7f),
-        )
-        SelectionButton(
-            label = "Áudio do sistema",
-            icon = OghIcon.SPEAKER,
-            selected = audioSettings.enableSystemAudio,
-            enabled = !isPreparing,
-            onClick = onToggleSystemAudio,
-            modifier = Modifier.weight(1.3f),
-        )
-    }
-    val actionControls: @Composable RowScope.() -> Unit = {
-        ActionButtons(
-            streamState = streamState,
-            isLive = isLive,
-            canGoLive = enabledDestinations.isNotEmpty(),
-            isPaused = isPaused,
-            onStartStream = onStartStream,
-            onRequestStop = { confirmStop = true },
-            onPauseVideo = onPauseVideo,
-            onResumeVideo = onResumeVideo,
-        )
-    }
-
-    Surface(color = Color.Black, tonalElevation = 0.dp) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = OghSpacing.Large, vertical = OghSpacing.Medium),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            DestinationStrip(
-                enabledDestinations = enabledDestinations,
-                onOpenDestinations = onOpenDestinations.takeUnless { streamState.locksConfiguration },
-            )
-            if (useSingleRow) {
-                ControlRow {
-                    inputControls()
-                    actionControls()
+                val buttons: @Composable () -> Unit = {
+                    Tool(OghIcon.SCREEN, "Tela", !camera, !preparing && !state.isSourceSwitching, onSelectScreen)
+                    Tool(if (camera) OghIcon.FLIP_CAMERA else OghIcon.CAMERA, "Alternar câmera", camera,
+                        !preparing && !state.isSourceSwitching, onSelectCamera)
+                    Tool(OghIcon.MICROPHONE, "Microfone", state.audioSettings.enableMicrophone, !preparing, onToggleMicrophone)
+                    Box(Modifier.size(56.dp).border(2.dp, Color.White, CircleShape)
+                        .semantics { contentDescription = if (live) "Encerrar live" else "Iniciar live" }
+                        .clickable(enabled = !preparing && !state.isSourceSwitching) {
+                            if (live) stop = true else if (targets.isEmpty()) onOpenDestinations() else onStartStream()
+                        }, contentAlignment = Alignment.Center) {
+                        if (preparing) CircularProgressIndicator(Modifier.size(32.dp))
+                        else Box(Modifier.size(if (live) 24.dp else 42.dp).background(Color(0xffff363e),
+                            if (live) MaterialTheme.shapes.extraSmall else CircleShape))
+                    }
+                    Tool(OghIcon.SPEAKER, "Áudio do sistema", state.audioSettings.enableSystemAudio, !preparing, onToggleSystemAudio)
+                    if (live) Tool(if (paused) OghIcon.EYE else OghIcon.EYE_OFF, if (paused) "Mostrar vídeo" else "Ocultar vídeo",
+                        paused, true, if (paused) onResumeVideo else onPauseVideo)
+                    Tool(OghIcon.CHEVRON_DOWN, "Ocultar controles", false, true) { visible = false }
                 }
-            } else {
-                ControlRow(content = inputControls)
-                ControlRow(content = actionControls)
-            }
-        }
-    }
-
-    if (confirmStop) {
-        StopConfirmation(
-            destinationCount = enabledDestinations.size,
-            onConfirm = {
-                confirmStop = false
-                onStopStream()
-            },
-            onDismiss = { confirmStop = false },
-        )
-    }
-}
-
-@Composable
-private fun ControlRow(
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
-}
-
-/** Shows where Go Live will publish, or why it cannot start. */
-@Composable
-private fun DestinationStrip(
-    enabledDestinations: List<Destination>,
-    onOpenDestinations: (() -> Unit)?,
-) {
-    if (enabledDestinations.isEmpty()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Nenhum destino ativo",
-                style = MaterialTheme.typography.bodySmall,
-                color = OghColors.Warning,
-                modifier = Modifier.weight(1f),
-            )
-            if (onOpenDestinations != null) {
-                TextButton(onClick = onOpenDestinations) { Text("Configurar") }
-            }
-        }
-        return
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(OghSpacing.Small),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = "Transmitindo para",
-            style = MaterialTheme.typography.labelMedium,
-            color = OghColors.OnSurfaceMuted,
-        )
-        enabledDestinations.forEach { destination ->
-            Row(
-                modifier = Modifier
-                    .background(OghColors.SurfaceContainerHigh, MaterialTheme.shapes.small)
-                    .padding(horizontal = OghSpacing.Small, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val provider = destination.type.provider
-                if (provider != null) {
-                    ProviderLogo(provider, size = 14.dp)
-                } else {
-                    Box(
-                        Modifier
-                            .size(8.dp)
-                            .background(colorFromHex(destination.colorHex, OghColors.Blue), CircleShape),
-                    )
-                }
-                Spacer(Modifier.size(6.dp))
-                Text(
-                    text = destination.name,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = OghColors.OnSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 160.dp),
-                )
+                if (wide) Column(Modifier.align(Alignment.CenterEnd).fillMaxHeight().background(shade)
+                    .verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly) { buttons() }
+                else Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(64.dp).background(shade)
+                    .horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly) { buttons() }
             }
         }
     }
 }
 
 @Composable
-private fun RowScope.SourceControls(
-    selectedSource: VideoSource,
-    cameraCount: Int,
-    enabled: Boolean,
-    onSelectScreen: () -> Unit,
-    onSelectCamera: () -> Unit,
-) {
-    val canFlip = selectedSource.usesCamera && cameraCount > 1
-    SelectionButton(
-        label = "Tela",
-        icon = OghIcon.SCREEN,
-        selected = selectedSource == VideoSource.SCREEN,
-        enabled = enabled,
-        onClick = onSelectScreen,
-        modifier = Modifier.weight(1f),
-    )
-    SelectionButton(
-        label = if (canFlip) "Alternar câmera" else "Câmera",
-        icon = if (canFlip) OghIcon.FLIP_CAMERA else OghIcon.CAMERA,
-        selected = selectedSource.usesCamera,
-        enabled = enabled && cameraCount > 0,
-        onClick = onSelectCamera,
-        modifier = Modifier.weight(1.3f),
-    )
-}
-
-/** The action area: Go Live when idle, Hide/Show Video and Stop when live. */
-@Composable
-private fun RowScope.ActionButtons(
-    streamState: StreamState,
-    isLive: Boolean,
-    canGoLive: Boolean,
-    isPaused: Boolean,
-    onStartStream: () -> Unit,
-    onRequestStop: () -> Unit,
-    onPauseVideo: () -> Unit,
-    onResumeVideo: () -> Unit,
-) {
-    if (isLive) {
-        OutlinedButton(
-            onClick = if (isPaused) onResumeVideo else onPauseVideo,
-            modifier = Modifier.weight(1f).height(ControlHeight),
-            shape = MaterialTheme.shapes.large,
-            border = BorderStroke(1.dp, OghColors.Outline),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-        ) {
-            OghIconImage(
-                icon = if (isPaused) OghIcon.EYE else OghIcon.EYE_OFF,
-                tint = LocalContentColor.current,
-            )
-            Spacer(Modifier.size(OghSpacing.Small))
-            Text(if (isPaused) "Mostrar vídeo" else "Ocultar vídeo", maxLines = 1)
-        }
-        Button(
-            onClick = onRequestStop,
-            modifier = Modifier.weight(1f).height(ControlHeight),
-            shape = MaterialTheme.shapes.large,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = OghColors.Stop,
-                contentColor = Color.White,
-            ),
-        ) {
-            OghIconImage(icon = OghIcon.STOP, tint = Color.White, size = 18.dp)
-            Spacer(Modifier.size(OghSpacing.Small))
-            Text("Parar", maxLines = 1)
-        }
-    } else {
-        GoLiveButton(
-            streamState = streamState,
-            enabled = canGoLive,
-            onClick = onStartStream,
-            modifier = Modifier.weight(1f),
-        )
+private fun Tool(icon: OghIcon, label: String, active: Boolean, enabled: Boolean, click: () -> Unit) {
+    IconButton(onClick = click, enabled = enabled, modifier = Modifier.size(44.dp).semantics {
+        contentDescription = label
+        selected = active
+    }) {
+        OghIconImage(icon, if (active) Color(0xff51acff) else Color.White, size = 23.dp)
     }
 }
 
@@ -491,180 +195,4 @@ private fun StopConfirmation(
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     )
-}
-
-/** A source or audio toggle: icon above a short label, with selection exposed to accessibility. */
-@Composable
-private fun SelectionButton(
-    label: String,
-    icon: OghIcon,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .height(ControlHeight)
-            .semantics { this.selected = selected },
-        shape = MaterialTheme.shapes.large,
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (selected) OghColors.Blue.copy(alpha = 0.24f) else Color.Transparent,
-            contentColor = if (selected) OghColors.BlueLight else Color.White,
-        ),
-        border = BorderStroke(1.dp, if (selected) OghColors.Blue else OghColors.Outline),
-        contentPadding = PaddingValues(horizontal = OghSpacing.ExtraSmall, vertical = 6.dp),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            OghIconImage(icon = icon, tint = LocalContentColor.current, size = 18.dp)
-            Text(
-                text = label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelMedium,
-            )
-        }
-    }
-}
-
-@Composable
-private fun LiveBadge(streamState: StreamState, modifier: Modifier = Modifier) {
-    val isPreparing = streamState == StreamState.PREPARING
-    val isPaused = streamState == StreamState.PAUSED
-    val color by animateColorAsState(
-        targetValue = if (isPreparing || isPaused) OghColors.Warning else OghColors.Live,
-        animationSpec = tween(600),
-        label = "live_color",
-    )
-    val pulse by rememberInfiniteTransition(label = "live_pulse").animateFloat(
-        initialValue = 1f,
-        targetValue = 0.3f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
-        label = "live_dot",
-    )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .background(color.copy(alpha = 0.18f), MaterialTheme.shapes.large)
-            .padding(horizontal = 10.dp, vertical = OghSpacing.Small),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .background(
-                    color.copy(alpha = if (streamState == StreamState.STREAMING) pulse else 1f),
-                    CircleShape,
-                ),
-        )
-        Spacer(Modifier.size(7.dp))
-        Text(
-            text = when {
-                isPreparing -> "PREPARANDO"
-                isPaused -> "VÍDEO OCULTO"
-                else -> "AO VIVO"
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = color,
-            fontWeight = FontWeight.Bold,
-        )
-    }
-}
-
-@Composable
-private fun SessionStatus(
-    statusMessage: String,
-    elapsedTime: String?,
-    bitrate: String?,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = Color.Black.copy(alpha = 0.68f),
-        shape = MaterialTheme.shapes.large,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(OghSpacing.Large),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = statusMessage,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White,
-                modifier = Modifier.weight(1f),
-            )
-            if (elapsedTime != null) StatItem("Tempo", elapsedTime)
-            if (bitrate != null) StatItem("Taxa de bits", bitrate)
-        }
-    }
-}
-
-@Composable
-private fun StatItem(label: String, value: String) {
-    Column {
-        Text(
-            text = label.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            color = OghColors.OnSurfaceMuted,
-            letterSpacing = 1.sp,
-        )
-        Text(text = value, style = MaterialTheme.typography.labelMedium, color = Color.White)
-    }
-}
-
-@Composable
-private fun GoLiveButton(
-    streamState: StreamState,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val haptics = LocalHapticFeedback.current
-    val isPreparing = streamState == StreamState.PREPARING
-    val clickable = enabled && !isPreparing
-    val shape = MaterialTheme.shapes.large
-    val background = when {
-        clickable -> Brush.horizontalGradient(OghBrandGradient)
-        isPreparing -> SolidColor(OghColors.BlueDark)
-        else -> SolidColor(OghColors.SurfaceContainerHighest)
-    }
-    Button(
-        onClick = {
-            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-            onClick()
-        },
-        enabled = clickable,
-        modifier = modifier
-            .height(ControlHeight)
-            .background(background, shape),
-        shape = shape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            contentColor = Color.White,
-            disabledContainerColor = Color.Transparent,
-            disabledContentColor = if (isPreparing) Color.White else OghColors.OnSurfaceMuted,
-        ),
-        contentPadding = PaddingValues(horizontal = 6.dp),
-    ) {
-        if (isPreparing) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(18.dp),
-                color = Color.White,
-                strokeWidth = 2.dp,
-            )
-        } else {
-            Box(Modifier.size(10.dp).background(LocalContentColor.current, CircleShape))
-        }
-        Spacer(Modifier.size(OghSpacing.Small))
-        Text(
-            text = if (isPreparing) "Preparando…" else "Iniciar live",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
 }

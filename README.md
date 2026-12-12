@@ -12,8 +12,7 @@ RTMP destinations. It has no ads, analytics, watermarks, Ogh account, hosted
 media relay, or embedded client secret.
 
 Ogh is meant to work without Google Play Services: manual RTMP is fully local,
-YouTube authorization uses the system browser with PKCE, and Twitch uses its
-public device flow. A capable browser is still required for provider sign-in.
+YouTube authorization uses the system browser with PKCE. A capable browser is still required for provider sign-in.
 
 The name **Ogh** comes from Sanskrit *ogha* (ओघ): a stream, current, torrent, or
 continuous flow. It is pronounced approximately “ohg.”
@@ -40,7 +39,7 @@ continuous flow. It is pronounced approximately “ohg.”
 - Microphone and system-audio controls may be changed while live. Enabling a
   new capture capability may request RECORD_AUDIO permission or MediaProjection
   consent. A denied or failed change leaves the previous audio source active.
-- Simultaneous manual RTMP, YouTube, and Twitch destinations through one encode
+- Simultaneous manual RTMP and YouTube destinations through one encode
   pipeline. Use RTMPS whenever the destination supports it. RTMP does not encrypt the
   stream or stream key while they travel across the network.
 - **Hide Video** without ending the broadcast or its audio: Ogh shows its logo
@@ -75,7 +74,7 @@ Maintainers enabling built-in account connections must register the tracked
 public client IDs described in [OAUTH_SETUP.md](OAUTH_SETUP.md). End users do not
 provide an application client secret.
 
-1. A fresh install opens Settings. Connect YouTube or Twitch, or add a manual
+1. A fresh install opens Settings. Connect YouTube, or add a manual
    RTMP target; Preview becomes available once a destination exists.
 2. In Settings, enter stream details and choose quality, orientation, and the
    optional pause image.

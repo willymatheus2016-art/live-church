@@ -95,6 +95,8 @@ class ScreenCaptureService : Service() {
     private val mediaProjectionManager: MediaProjectionManager by lazy {
         applicationContext.getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
     }
+    internal lateinit var studio: StudioAudio
+    internal var cameraInput: CameraCaptureSource? = null
     private lateinit var physicalOrientationTracker: PhysicalOrientationTracker
 
     /** External callback to forward connection events to the UI layer. */
@@ -140,6 +142,7 @@ class ScreenCaptureService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        studio = StudioAudio(this)
         Log.i(TAG, "Service created")
 
         notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
@@ -176,6 +179,7 @@ class ScreenCaptureService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         Log.i(TAG, "Service destroyed — releasing resources")
+        studio.close()
         instance = null
         if (::physicalOrientationTracker.isInitialized) physicalOrientationTracker.stop()
         releasePipeline()
@@ -254,7 +258,7 @@ class ScreenCaptureService : Service() {
             initializeStream(requiredCount)
             applyVideoSettings(settings)
             multiStream.changeVideoSource(createVideoSource(settings.source, null))
-            multiStream.getGlInterface().setAspectRatioMode(AspectRatioMode.Fill)
+            multiStream.getGlInterface().setAspectRatioMode(AspectRatioMode.Adjust)
             if (!prepareVideoEncoder()) return false
             preparedPreview = requested
         }
@@ -283,7 +287,7 @@ class ScreenCaptureService : Service() {
     private fun attachPreview(surface: Surface, width: Int, height: Int) {
         multiStream.getGlInterface().apply {
             setAspectRatioMode(
-                if (selectedVideoSource.usesCamera) AspectRatioMode.Fill else AspectRatioMode.Adjust,
+                AspectRatioMode.Adjust,
             )
             setPreviewIsPortrait(isPortraitSurface(width, height))
         }
@@ -395,6 +399,7 @@ class ScreenCaptureService : Service() {
                 audioConfig.sampleRate,
                 audioConfig.isStereo,
                 audioConfig.bitrate,
+                false, studio.noise && !studio.mixer,
             )
             sessionPrepared = prepared
             prepared
@@ -412,8 +417,8 @@ class ScreenCaptureService : Service() {
             VideoSource.SCREEN -> reusableScreenSource(
                 requireNotNull(projection) { "Screen capture permission is missing" },
             )
-            VideoSource.BACK_CAMERA -> CameraCaptureSource(applicationContext, frontFacing = false)
-            VideoSource.FRONT_CAMERA -> CameraCaptureSource(applicationContext, frontFacing = true)
+            VideoSource.BACK_CAMERA -> CameraCaptureSource(applicationContext, frontFacing = false).also { cameraInput = it }
+            VideoSource.FRONT_CAMERA -> CameraCaptureSource(applicationContext, frontFacing = true).also { cameraInput = it }
         }
 
     private fun reusableScreenSource(projection: MediaProjection): ReusableScreenSource {
@@ -503,11 +508,17 @@ class ScreenCaptureService : Service() {
      *
      * Both InternalAudioSource and MixAudioSource require a MediaProjection reference.
      */
+    private fun selectAudio(input: com.pedro.encoder.input.sources.audio.AudioSource) {
+        studio.bind(input)
+        multiStream.changeAudioSource(input)
+        studio.route()
+    }
+
     private fun configureAudioSource(projection: MediaProjection?) {
         if (systemAudioEnabled && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             Log.w(TAG, "System audio capture requires Android 10; continuing without it")
-            multiStream.changeAudioSource(
-                if (micEnabled) MicrophoneSource() else NoAudioSource(),
+            selectAudio(
+                if (micEnabled) MicrophoneSource(studio.preset) else NoAudioSource(),
             )
             return
         }
@@ -517,7 +528,7 @@ class ScreenCaptureService : Service() {
             return
         }
 
-        multiStream.changeAudioSource(if (micEnabled) MicrophoneSource() else NoAudioSource())
+        selectAudio(if (micEnabled) MicrophoneSource(studio.preset) else NoAudioSource())
     }
 
     @SuppressLint("NewApi")
@@ -526,7 +537,7 @@ class ScreenCaptureService : Service() {
         val audioSource = when {
             micEnabled && systemAudioEnabled -> {
                 Log.i(TAG, "Audio source: MixAudioSource (mic + system)")
-                MixAudioSource(requireNotNull(projection), null)
+                MixAudioSource(requireNotNull(projection), null, studio.preset)
             }
             systemAudioEnabled -> {
                 Log.i(TAG, "Audio source: InternalAudioSource (system only)")
@@ -534,7 +545,7 @@ class ScreenCaptureService : Service() {
             }
             micEnabled -> {
                 Log.i(TAG, "Audio source: MicrophoneSource (mic only)")
-                MicrophoneSource()
+                MicrophoneSource(studio.preset)
             }
             else -> {
                 Log.i(TAG, "Audio source: NoAudioSource (silent)")
@@ -542,7 +553,7 @@ class ScreenCaptureService : Service() {
             }
         }
 
-        multiStream.changeAudioSource(audioSource)
+        selectAudio(audioSource)
     }
 
     @Synchronized
@@ -618,6 +629,7 @@ class ScreenCaptureService : Service() {
             endpoints.forEachIndexed { index, endpoint ->
                 Log.i(TAG, "Starting RTMP destination ${index + 1}/$destinationCount (key redacted)")
                 multiStream.startStream(MultiType.RTMP, index, endpoint)
+                studio.route()
                 startedIndices.add(index)
             }
             true
@@ -773,7 +785,7 @@ class ScreenCaptureService : Service() {
             multiStream.requestKeyframe()
             applyCameraOrientation()
             multiStream.getGlInterface().setAspectRatioMode(
-                if (source.usesCamera) AspectRatioMode.Fill else AspectRatioMode.Adjust,
+                if (source.usesCamera) AspectRatioMode.Adjust else AspectRatioMode.Adjust,
             )
             startForegroundNotification(
                 usesMediaProjection = mediaProjection != null,
@@ -865,14 +877,7 @@ class ScreenCaptureService : Service() {
     }
 
     private fun prepareVideoEncoder(): Boolean = try {
-        multiStream.getGlInterface().setAspectRatioMode(
-            if (selectedVideoSource.usesCamera) {
-                AspectRatioMode.Fill
-            } else {
-                AspectRatioMode.Adjust
-            },
-        )
-    
+        multiStream.getGlInterface().setAspectRatioMode(AspectRatioMode.Adjust)
         // RootEncoder 2.7.5 advertises these dimensions directly in RTMP metadata.
         val (width, height) = encodedVideoDimensions()
         val prepared = multiStream.prepareVideo(
@@ -896,24 +901,18 @@ class ScreenCaptureService : Service() {
     @Synchronized
     private fun onPhysicalOrientationChanged(orientation: PhysicalOrientation) {
         if (!::multiStream.isInitialized || !selectedVideoSource.usesCamera) return
-        applyCameraOrientation(orientation)
+        if (!sessionPrepared) applyCameraOrientation()
     }
 
-    private fun applyCameraOrientation(
-        orientation: PhysicalOrientation = physicalOrientationTracker.current,
-    ) {
+    private fun applyCameraOrientation() {
         if (!selectedVideoSource.usesCamera || !::multiStream.isInitialized) return
-
+        // The display follows the Activity orientation lock, including when the phone is flat.
+        val display = displayFallbackOrientation(CameraHelper.getCameraOrientation(applicationContext))
         multiStream.getGlInterface().apply {
-            // Keeps the encoded camera image upright.
-            setCameraOrientation(orientation.degrees)
-
-            // Keep this preview workaround unchanged.
-            setPreviewRotation((360 - orientation.degrees) % 360)
-
-            // Changes only the stream viewport.
-            // Do not derive this from encoder rotation or preview dimensions.
-            setStreamIsPortrait(orientation.isPortrait)
+            setCameraOrientation(display.degrees)
+            setPreviewRotation(0)
+            setPreviewIsPortrait(display.isPortrait)
+            setStreamIsPortrait(display.isPortrait)
         }
     }
 

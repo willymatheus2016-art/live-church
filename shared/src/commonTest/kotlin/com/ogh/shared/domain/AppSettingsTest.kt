@@ -13,7 +13,7 @@ class AppSettingsTest {
         assertEquals(Resolution.HD_720, settings.resolution)
         assertEquals(30, settings.fps)
         assertEquals(2_500_000, settings.bitrate)
-        assertTrue(settings.lockOrientation)
+        assertFalse(settings.lockOrientation)
         assertTrue(settings.keepScreenAwake)
     }
 

@@ -24,7 +24,6 @@ object OAuthConfig {
                 "https://accounts.google.com/o/oauth2/v2/auth".toUri(),
                 "https://oauth2.googleapis.com/token".toUri(),
             )
-            StreamingProvider.TWITCH -> error("Twitch uses Device Code Flow")
         }
     }
 
@@ -33,7 +32,6 @@ object OAuthConfig {
             StreamingProvider.YOUTUBE -> listOf(
                 "https://www.googleapis.com/auth/youtube",
             )
-            StreamingProvider.TWITCH -> error("Twitch scopes are owned by TwitchDeviceAuthClient")
         }
     }
 
@@ -44,7 +42,6 @@ object OAuthConfig {
     fun getClientId(provider: StreamingProvider, context: Context): String? {
         val resourceId = when (provider) {
             StreamingProvider.YOUTUBE -> R.string.youtube_client_id
-            StreamingProvider.TWITCH -> R.string.twitch_client_id
         }
         return context.getString(resourceId).trim().takeIf(String::isNotEmpty)
     }

@@ -75,6 +75,7 @@ internal val supportedVideoBitrates = listOf(
 /** Complete non-live configuration surface for destinations, metadata, and video. */
 @Composable
 fun SettingsScreen(
+    onAbout: () -> Unit = {},
     videoSettings: VideoSettings,
     metadata: StreamMetadata,
     destinations: List<Destination>,
@@ -100,6 +101,7 @@ fun SettingsScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                TextButton(onClick = onAbout) { Text("Sobre") }
                 LiveChurchMark(Modifier.size(36.dp), description = null)
                 Spacer(Modifier.size(10.dp))
                 Text(
@@ -297,7 +299,7 @@ private fun ConnectPlatformsCard(
         ) {
             Text("Conectar uma plataforma", style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "Conecte o YouTube ou Twitch, ou adicione um destino RTMP manual.",
+                text = "Conecte o YouTube, ou adicione um destino RTMP manual.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -348,7 +350,7 @@ private fun NavigationCard(
     ) {
         SettingsNavigationRow(
             label = "Plataformas",
-            subtitle = "Conectar YouTube ou Twitch",
+            subtitle = "Conectar YouTube",
             onClick = onNavigateAccounts,
         )
         HorizontalDivider(Modifier.padding(horizontal = 16.dp), 0.5.dp, MaterialTheme.colorScheme.outline)

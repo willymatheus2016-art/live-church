@@ -84,7 +84,7 @@ class StreamViewModelTest {
     fun removeDestination_removesCorrectly() {
         val vm = StreamViewModel()
         vm.addDestination("YouTube", "rtmp://a.rtmp.youtube.com/live2", "key1")
-        vm.addDestination("Twitch", "rtmp://live.twitch.tv/app", "key2")
+        vm.addDestination("Backup", "rtmp://video.example/app", "key2")
         assertEquals(2, vm.destinationRepository.count())
 
         val firstId = vm.destinationRepository.destinations.value.first().id
@@ -136,7 +136,7 @@ class StreamViewModelTest {
         vm.addDestination("Backup", "rtmps://two.example/live", "key2")
         vm.addDestination("Disabled", "rtmp://three.example/live", "key3")
         vm.toggleDestination(vm.destinationRepository.destinations.value.last().id)
-        vm.addProviderDestination(StreamingProvider.TWITCH)
+        vm.addProviderDestination(StreamingProvider.YOUTUBE)
 
         assertEquals(
             listOf("Primary", "Backup"),
@@ -148,15 +148,15 @@ class StreamViewModelTest {
     fun enabledStreamEndpoints_combinesManualAndResolvedProviderTargets() {
         val vm = StreamViewModel()
         vm.addDestination("Manual", "rtmp://one.example/live", "key1")
-        vm.addProviderDestination(StreamingProvider.TWITCH)
+        vm.addProviderDestination(StreamingProvider.YOUTUBE)
         vm.setProviderEndpoints(
-            mapOf(DestinationType.TWITCH_OAUTH to "rtmp://live.twitch.tv/app/user-key"),
+            mapOf(DestinationType.YOUTUBE_OAUTH to "rtmp://video.example/app/user-key"),
         )
 
         assertEquals(
             listOf(
                 "rtmp://one.example/live/key1",
-                "rtmp://live.twitch.tv/app/user-key",
+                "rtmp://video.example/app/user-key",
             ),
             vm.enabledStreamEndpoints(),
         )
@@ -165,11 +165,11 @@ class StreamViewModelTest {
     @Test
     fun enabledStreamEndpoints_excludesDisabledProviderTarget() {
         val vm = StreamViewModel()
-        vm.addProviderDestination(StreamingProvider.TWITCH)
-        val twitch = vm.destinationRepository.destinations.value.single()
-        vm.toggleDestination(twitch.id)
+        vm.addProviderDestination(StreamingProvider.YOUTUBE)
+        val youtube = vm.destinationRepository.destinations.value.single()
+        vm.toggleDestination(youtube.id)
         vm.setProviderEndpoints(
-            mapOf(DestinationType.TWITCH_OAUTH to "rtmp://live.twitch.tv/app/user-key"),
+            mapOf(DestinationType.YOUTUBE_OAUTH to "rtmp://video.example/app/user-key"),
         )
 
         assertTrue(vm.enabledStreamEndpoints().isEmpty())
@@ -413,12 +413,12 @@ class StreamViewModelTest {
     fun disconnectProvider_removesItsDestinationOnly() {
         val vm = StreamViewModel()
         vm.addProviderDestination(StreamingProvider.YOUTUBE)
-        vm.addProviderDestination(StreamingProvider.TWITCH)
+        vm.addDestination("Backup", "rtmp://example.com/live", "key")
 
         vm.removeProviderDestination(StreamingProvider.YOUTUBE)
 
         assertEquals(
-            listOf("Twitch"),
+            listOf("Backup"),
             vm.destinationRepository.destinations.value.map { it.name },
         )
     }
