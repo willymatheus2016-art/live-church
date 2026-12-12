@@ -8,7 +8,7 @@ tags: [smoke]
 - assertVisible: "Configurar Live Church"
 - assertVisible: "Conectar uma plataforma"
 - assertVisible: "Conectar YouTube"
-- assertVisible: "Conectar Twitch"
+- assertNotVisible: "Conectar Twitch"
 - tapOn: "Adicionar RTMP manual"
 - assertVisible: "Adicionar destino"
 - tapOn:
@@ -77,26 +77,27 @@ tags: [smoke]
 - assertVisible: "Sobre"
 - tapOn: "←"
 - assertVisible: "Configurações"
-- tapOn: "Transmissão"
+- tapOn: "Câmera"
 - assertVisible: "Tela"
-- assertVisible: "Câmera"
+- assertVisible: "Alternar câmera"
 - assertVisible: "Microfone"
 - assertVisible: "Áudio do sistema"
 - assertVisible: "Iniciar live"
 - assertVisible: "Configurações"
-- tapOn: "Imagem"
-- tapOn: "Exposição"
-- assertVisible: "0%"
+- tapOn: "Microfone"
+- assertVisible: "Entrada de áudio"
+- assertVisible: "Automática"
 - tapOn: "Fechar"
-- tapOn: "Microfone"
-- tapOn: "Microfone"
-- tapOn: "Câmera"
+- tapOn: "Alternar câmera"
 - runFlow:
     when:
       visible: "While using the app"
     commands:
       - tapOn: "While using the app"
-- assertVisible: "Prévia da câmera"
+- tapOn: "Imagem.*"
+- tapOn: "Exposição"
+- assertVisible: "0%"
+- tapOn: "Fechar"
 - tapOn: "Tela"
 - pressKey: Home
 - killApp
@@ -126,13 +127,11 @@ tags: [smoke]
 - scrollUntilVisible:
     element: "Bloquear orientação"
     direction: DOWN
-- tapOn:
-    text: "Bloquear orientação"
-    point: "90%,50%"
-- tapOn: "Transmissão"
+- assertVisible: "Bloquear orientação"
+- tapOn: "Câmera"
 - setOrientation: LANDSCAPE_LEFT
 - assertVisible: "Tela"
-- assertVisible: "Câmera"
+- assertVisible: "Alternar câmera"
 - assertVisible: "Microfone"
 - assertVisible: "Áudio do sistema"
 - assertVisible: "Iniciar live"

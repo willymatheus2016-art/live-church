@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.dp
  */
 enum class NavTab(val title: String, val screen: Screen) {
     STREAM("Câmera", Screen.PREVIEW),
-    SETTINGS("Configurações", Screen.SETTINGS),
     DESTINATIONS("Transmissão", Screen.DESTINATIONS),
+    SETTINGS("Configurações", Screen.SETTINGS),
 }
 
 /**
@@ -100,7 +100,7 @@ private fun NavTabIcon(
         when (tab) {
             NavTab.STREAM -> drawStreamIcon(color, isSelected)
             NavTab.SETTINGS -> drawSettingsIcon(color)
-            NavTab.DESTINATIONS -> drawAboutIcon(color)
+            NavTab.DESTINATIONS -> drawBroadcastIcon(color)
         }
     }
 }
@@ -164,30 +164,14 @@ private fun DrawScope.drawSettingsIcon(color: Color) {
     drawCircle(color, radius = knobRadius, center = Offset(11f * scale, 18f * scale))
 }
 
-private fun DrawScope.drawAboutIcon(color: Color) {
-    val scale = size.width / 24f
-    val strokeWidth = 2f * scale
-    val centerOffset = Offset(12f * scale, 12f * scale)
-    val radius = 9.5f * scale
-
-    drawCircle(
-        color = color,
-        radius = radius,
-        center = centerOffset,
-        style = Stroke(width = strokeWidth),
-    )
-
-    drawCircle(
-        color = color,
-        radius = 1.3f * scale,
-        center = Offset(12f * scale, 7.5f * scale),
-    )
-
-    drawLine(
-        color = color,
-        start = Offset(12f * scale, 10.5f * scale),
-        end = Offset(12f * scale, 16.5f * scale),
-        strokeWidth = strokeWidth,
-        cap = StrokeCap.Round,
-    )
+private fun DrawScope.drawBroadcastIcon(color: Color) {
+    val unit = size.width / 24f
+    drawCircle(color, radius = 2.5f * unit)
+    for (radius in listOf(6f, 10f)) {
+        val r = radius * unit
+        for (angle in listOf(-50f, 130f)) {
+            drawArc(color, angle, 100f, false, Offset(center.x - r, center.y - r),
+                Size(2f * r, 2f * r), style = Stroke(2f * unit, cap = StrokeCap.Round))
+        }
+    }
 }

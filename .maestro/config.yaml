@@ -7,4 +7,3 @@ executionOrder:
     - app-navigation
     - destination-crud
     - youtube-authorization-page
-    - twitch-authorization-page

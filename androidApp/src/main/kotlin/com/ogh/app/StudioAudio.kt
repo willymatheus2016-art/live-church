@@ -106,14 +106,7 @@ internal class StudioAudio(private val context: Context) : CustomAudioEffect() {
     }
     override fun process(pcmBuffer: ByteArray): ByteArray {
         if (blocked) pcmBuffer.fill(0)
-        val multiplier = scale
-        for (i in 0 until pcmBuffer.size - 1 step 2) {
-            val raw = (pcmBuffer[i].toInt() and 255) or (pcmBuffer[i + 1].toInt() shl 8)
-            val value = (raw * multiplier).roundToInt().coerceIn(-32768, 32767)
-            peak = max(peak, abs(value))
-            pcmBuffer[i] = value.toByte()
-            pcmBuffer[i + 1] = (value shr 8).toByte()
-        }
+        peak = max(peak, applyGain(pcmBuffer, scale))
         val now = SystemClock.elapsedRealtime()
         if (now - last >= 90) {
             db = (20 * log10(peak.coerceAtLeast(1) / 32768.0)).roundToInt().coerceIn(-60, 0)
@@ -153,4 +146,17 @@ internal fun AudioPanel(audio: StudioAudio, active: Boolean, enabled: Boolean, s
                 }
             }
         })
+}
+
+/** Signed little-endian PCM16. Return the post-gain peak for the dBFS meter. */
+internal fun applyGain(pcmBuffer: ByteArray, multiplier: Double): Int {
+    var peak = 0
+    for (i in 0 until pcmBuffer.size - 1 step 2) {
+        val raw = (pcmBuffer[i].toInt() and 255) or (pcmBuffer[i + 1].toInt() shl 8)
+        val value = (raw * multiplier).roundToInt().coerceIn(-32768, 32767)
+        peak = max(peak, abs(value))
+        pcmBuffer[i] = value.toByte()
+        pcmBuffer[i + 1] = (value shr 8).toByte()
+    }
+    return peak
 }

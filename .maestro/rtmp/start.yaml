@@ -31,14 +31,15 @@ appId: org.aossie.ogh
           direction: DOWN
       - tapOn: "Horizontal.*16:9.*"
       - tapOn: "Vertical.*9:16.*"
-- tapOn: "Transmissão"
+- tapOn: "Câmera"
 - tapOn: "Áudio do sistema"
 - tapOn: "Microfone"
-- tapOn: "Câmera"
+- tapOn: "Silenciar microfone"
+- tapOn: "Alternar câmera"
 - tapOn: "Iniciar live"
 - extendedWaitUntil:
-    visible: "AO VIVO"
+    visible: "AO VIVO.*"
     timeout: 30000
-- tapOn: "Imagem"
+- tapOn: "Imagem.*"
 - tapOn: "Contraste"
 - assertVisible: "0%"

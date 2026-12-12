@@ -47,7 +47,6 @@ Check the behaviors affected by this pull request and record anything not run in
 
 - [ ] Manual RTMP add, validation, edit, enable/disable, delete confirmation, encryption, and restore work.
 - [ ] YouTube connect, browser redirect, refresh, broadcast creation, streaming, and disconnect/revocation work.
-- [ ] Twitch device authorization, polling, refresh, stream-key resolution, streaming, and disconnect/revocation work.
 - [ ] Cancellation and provider/network failures return to an actionable state without leaking URLs, keys, tokens, or personal data.
 
 ## Exceptions

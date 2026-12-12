@@ -30,9 +30,11 @@ private enum class ImageControl(
 }
 
 @Composable
-internal fun ImageAdjustmentControls(image: ImageAdjustments, onChange: (ImageAdjustments) -> Unit) {
+internal fun ImageAdjustmentControls(image: ImageAdjustments, onChange: (ImageAdjustments) -> Unit, onEditing: (Boolean) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<ImageControl?>(null) }
+    LaunchedEffect(selected, expanded) { onEditing(selected != null || expanded) }
+    DisposableEffect(Unit) { onDispose { onEditing(false) } }
     Column(
         modifier = Modifier.widthIn(max = 260.dp)
             .background(Color.Black.copy(alpha = 0.78f), MaterialTheme.shapes.medium)

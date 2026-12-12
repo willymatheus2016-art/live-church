@@ -54,6 +54,7 @@ fun PreviewScreen(
     val paused = state.streamState == StreamState.PAUSED
     val live = paused || state.streamState == StreamState.STREAMING
     var visible by remember { mutableStateOf(true) }
+    var editing by remember { mutableStateOf(false) }
     var stop by remember { mutableStateOf(false) }
     var touch by remember { mutableStateOf(0) }
     val video = state.videoSettings
@@ -66,8 +67,8 @@ fun PreviewScreen(
     val shade = Color.Black.copy(alpha = .68f)
     LaunchedEffect(visible) { onVisibility(visible) }
     LaunchedEffect(live) { visible = true; stop = false }
-    LaunchedEffect(live, touch, visible, stop) {
-        if (live && visible && !stop) { delay(5000); visible = false }
+    LaunchedEffect(live, touch, visible, stop, editing) {
+        if (live && visible && !stop && !editing) { delay(5000); visible = false }
     }
     if (stop && live) StopConfirmation(targets.size, { stop = false; onStopStream() }, { stop = false })
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) {
@@ -111,8 +112,8 @@ fun PreviewScreen(
                     Text(state.statusMessage, color = Color.White, fontSize = 12.sp, maxLines = 2, modifier = Modifier.background(shade))
                 if (visible && camera && !paused && !preparing) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        ImageAdjustmentControls(video.image, onImageChanged)
-                        cameraControls()
+                        ImageAdjustmentControls(video.image, onImageChanged) { editing = it }
+                        if (!editing) cameraControls()
                     }
                 }
             }
